@@ -8,289 +8,362 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
   :root {
-    --bg: #0b1120; --card: #151e32; --card2: #1e293b; --border: #283548;
-    --text: #f1f5f9; --muted: #94a3b8;
-    --green: #10b981; --blue: #38bdf8; --amber: #f59e0b; --purple: #a855f7; --red: #ef4444;
-    --accent: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    --bg: #09090b;
+    --surface: #141418;
+    --surface2: #1c1c22;
+    --border: rgba(255,255,255,0.07);
+    --text: #fafafa;
+    --muted: #8b8b99;
+    --green: #10b981;
+    --green-soft: rgba(16,185,129,0.12);
+    --blue: #38bdf8;
+    --blue-soft: rgba(56,189,248,0.12);
+    --purple: #a855f7;
+    --purple-soft: rgba(168,85,247,0.14);
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --dock: rgba(20,20,24,0.85);
   }
   body.light {
-    --bg: #f1f5f9; --card: #ffffff; --card2: #e2e8f0; --border: #cbd5e1;
-    --text: #0f172a; --muted: #475569;
+    --bg: #f4f4f6;
+    --surface: #ffffff;
+    --surface2: #ededf0;
+    --border: rgba(0,0,0,0.08);
+    --text: #09090b;
+    --muted: #64748b;
+    --dock: rgba(255,255,255,0.88);
   }
   * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; transition: .25s; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 105px; transition: background .25s, color .25s; }
+
+  /* Header */
   .topbar {
-    position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--border);
-    padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 40; background: var(--dock); backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--border);
+    padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
   }
-  .brand { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px; }
-  .badge-role { font-size: 11px; padding: 2px 8px; border-radius: 20px; background: rgba(56,189,248,.15); color: var(--blue); }
-  .top-actions { display: flex; gap: 6px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.2px; }
+  .role-pill { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 20px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+  .top-actions { display: flex; gap: 7px; align-items: center; }
   .icon-btn {
-    background: var(--card2); border: 1px solid var(--border); color: var(--text);
-    width: 34px; height: 34px; border-radius: 10px; cursor: pointer; font-size: 15px; display: grid; place-items: center;
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    width: 36px; height: 36px; border-radius: 12px; cursor: pointer; font-size: 15px;
+    display: grid; place-items: center; transition: .2s;
   }
-  .wrap { max-width: 640px; margin: auto; padding: 12px; }
+  .icon-btn:active { transform: scale(0.93); }
+  .ai-fab-top {
+    background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; border: none;
+    height: 36px; padding: 0 12px; border-radius: 12px; font-weight: 700; font-size: 12px;
+    cursor: pointer; display: flex; align-items: center; gap: 5px; box-shadow: 0 4px 14px rgba(168,85,247,0.3);
+  }
+
+  /* Layout */
+  .wrap { max-width: 600px; margin: auto; padding: 14px; }
+  .tab { display: none; animation: fadeUp .22s ease; }
+  .tab.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* Cards */
   .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-    padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 16px; margin-bottom: 12px;
   }
-  .card-title { font-weight: 800; font-size: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-  .acc { background: var(--card); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 10px; overflow: hidden; }
+  .sec-title { font-size: 13px; font-weight: 700; color: var(--muted); margin: 4px 4px 10px; }
+
+  /* Search Hero */
+  .search-hero { position: relative; margin-bottom: 14px; }
+  .search-hero input {
+    width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    padding: 14px 44px 14px 16px; border-radius: 18px; font-size: 15px; font-weight: 600;
+    outline: none; transition: .2s; box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+  }
+  .search-hero input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+  .search-hero .s-ic { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); font-size: 18px; opacity: .6; pointer-events: none; }
+
+  /* Autocomplete */
+  .ac-wrap { position: relative; }
+  .ac-list {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 80;
+    max-height: 240px; overflow-y: auto; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.45); display: none;
+  }
+  .ac-item { padding: 11px 14px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 13px; font-weight: 600; }
+  .ac-item:last-child { border-bottom: none; }
+  .ac-item:active, .ac-item:hover { background: var(--surface2); }
+
+  /* Unified Product Card */
+  .prod-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+  .prod-name { font-size: 16px; font-weight: 800; line-height: 1.4; }
+  .unit-badge {
+    flex-shrink: 0; background: var(--green-soft); color: var(--green); border: 1px solid rgba(16,185,129,0.25);
+    padding: 6px 12px; border-radius: 14px; text-align: center;
+  }
+  .unit-badge .u-num { font-size: 18px; font-weight: 800; line-height: 1.1; }
+  .unit-badge .u-lbl { font-size: 10px; font-weight: 700; opacity: .85; }
+
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  .kpi { border-radius: 16px; padding: 13px; border: 1px solid var(--border); }
+  .kpi.green { background: var(--green-soft); border-color: rgba(16,185,129,0.25); }
+  .kpi.blue { background: var(--blue-soft); border-color: rgba(56,189,248,0.25); }
+  .kpi .lbl { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .kpi .val { font-size: 22px; font-weight: 800; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .kpi.green .val { color: var(--green); }
+  .kpi.blue .val { color: var(--blue); }
+
+  /* Chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer;
+    background: var(--surface2); border: 1px solid var(--border); color: var(--muted); transition: .2s;
+  }
+  .chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  /* Accordion */
+  .acc { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; margin-bottom: 10px; overflow: hidden; }
   .acc-head {
-    padding: 13px 14px; display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
     cursor: pointer; font-weight: 700; font-size: 14px; user-select: none;
   }
-  .acc-head .chev { transition: transform .25s; color: var(--muted); }
+  .acc-head .chev { transition: transform .25s; color: var(--muted); font-size: 11px; }
   .acc.open .acc-head .chev { transform: rotate(180deg); }
-  .acc-body { display: none; padding: 12px 14px 14px; border-top: 1px solid var(--border); }
-  .acc.open .acc-body { display: block; animation: fadeIn .2s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .acc-body { display: none; padding: 12px 16px 16px; border-top: 1px solid var(--border); }
+  .acc.open .acc-body { display: block; animation: fadeUp .2s ease; }
+
+  /* Inputs & Buttons */
   label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
   input, select, textarea {
-    width: 100%; background: var(--card2); border: 1px solid var(--border); color: var(--text);
-    padding: 10px 12px; border-radius: 12px; font-size: 14px; outline: none;
+    width: 100%; background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    padding: 11px 13px; border-radius: 13px; font-size: 14px; outline: none;
   }
-  input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+  input:focus, select:focus { border-color: var(--blue); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
   .btn {
-    width: 100%; padding: 11px; border: none; border-radius: 12px; font-weight: 800; font-size: 14px;
-    cursor: pointer; color: #fff; background: var(--accent); margin-top: 10px;
+    width: 100%; padding: 12px; border: none; border-radius: 14px; font-weight: 800; font-size: 14px;
+    cursor: pointer; color: #fff; background: linear-gradient(135deg, #2563eb, #3b82f6); margin-top: 10px;
+    transition: .15s;
   }
+  .btn:active { transform: scale(0.98); }
   .btn-green { background: linear-gradient(135deg, #059669, #10b981); }
-  .btn-amber { background: linear-gradient(135deg, #d97706, #f59e0b); }
   .btn-purple { background: linear-gradient(135deg, #7c3aed, #a855f7); }
-  .btn-red { background: linear-gradient(135deg, #dc2626, #ef4444); }
-  .btn-ghost { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
-  .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; margin-top: 0; border-radius: 9px; }
-  .ac-wrap { position: relative; }
-  .ac-list {
-    position: absolute; top: 100%; left: 0; right: 0; z-index: 40; max-height: 220px; overflow-y: auto;
-    background: var(--card); border: 1px solid var(--blue); border-radius: 12px; margin-top: 4px;
-    box-shadow: 0 10px 25px rgba(0,0,0,.35); display: none;
+  .btn-amber { background: linear-gradient(135deg, #d97706, #f59e0b); }
+  .btn-red { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+  .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { padding: 7px 12px; font-size: 12px; width: auto; margin-top: 0; border-radius: 11px; }
+
+  .item-row { padding: 11px 13px; border-radius: 14px; background: var(--surface2); margin-bottom: 8px; font-size: 13px; border: 1px solid var(--border); }
+  .muted { color: var(--muted); font-size: 12px; }
+  .radar { padding: 10px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; margin-top: 8px; display: none; background: var(--green-soft); color: var(--green); border: 1px solid rgba(16,185,129,0.25); }
+
+  /* Floating Pill Dock */
+  .dock-wrap {
+    position: fixed; bottom: 14px; left: 0; right: 0; z-index: 60;
+    display: flex; justify-content: center; padding: 0 14px; pointer-events: none;
   }
-  .ac-item { padding: 9px 12px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 13px; }
-  .ac-item:hover { background: var(--card2); }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .chip {
-    padding: 5px 11px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer;
-    background: var(--card2); border: 1px solid var(--border); color: var(--text);
+  .dock {
+    pointer-events: auto; background: var(--dock); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border); border-radius: 26px; padding: 6px 10px;
+    display: flex; align-items: center; gap: 6px; box-shadow: 0 12px 35px rgba(0,0,0,0.45);
   }
-  .chip.active { background: var(--blue); color: #0b1120; border-color: var(--blue); }
-  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-  .kpi { border-radius: 14px; padding: 12px; border: 1px solid var(--border); }
-  .kpi.green { background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.4); }
-  .kpi.blue { background: rgba(56,189,248,.12); border-color: rgba(56,189,248,.4); }
-  .kpi .lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
-  .kpi .val { font-size: 20px; font-weight: 800; margin: 3px 0; }
-  .kpi.green .val { color: var(--green); }
-  .kpi.blue .val { color: var(--blue); }
-  .radar { padding: 9px 12px; border-radius: 11px; font-size: 12px; font-weight: 700; margin-top: 8px; display: none; }
-  .radar.good { background: rgba(16,185,129,.15); color: var(--green); border: 1px solid rgba(16,185,129,.3); }
-  .nav {
-    position: fixed; bottom: 0; left: 0; right: 0; z-index: 60; background: var(--card);
-    border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px;
-  }
-  .nav-btn {
+  .dock-btn {
     background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700;
-    display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+    padding: 6px 14px; border-radius: 18px; transition: .2s;
   }
-  .nav-btn span.ic { font-size: 18px; }
-  .nav-btn.active { color: var(--blue); }
+  .dock-btn .ic { font-size: 18px; }
+  .dock-btn.active { color: var(--text); background: var(--surface2); }
+  .dock-fab {
+    width: 48px; height: 48px; border-radius: 50%; border: none; cursor: pointer;
+    background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 24px; font-weight: 700;
+    display: grid; place-items: center; margin: 0 4px; box-shadow: 0 6px 20px rgba(16,185,129,0.4);
+    transition: .2s;
+  }
+  .dock-fab:active { transform: scale(0.9); }
+
+  /* Bottom Sheet Modal */
+  .sheet-backdrop {
+    position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,0.65); backdrop-filter: blur(4px);
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .sheet-backdrop.open { display: flex; animation: fadeIn .2s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .sheet {
+    width: 100%; max-width: 600px; max-height: 88vh; overflow-y: auto;
+    background: var(--surface); border-top: 1px solid var(--border);
+    border-radius: 26px 26px 0 0; padding: 14px 18px 26px; animation: slideUp .25s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: none; } }
+  .sheet-handle { width: 42px; height: 4px; background: var(--border); border-radius: 10px; margin: 0 auto 14px; }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+
+  /* Login Screen */
   #loginScreen {
-    position: fixed; inset: 0; z-index: 100; background: var(--bg);
+    position: fixed; inset: 0; z-index: 120; background: var(--bg);
     display: flex; align-items: center; justify-content: center; padding: 20px;
   }
-  .login-box { width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 24px; text-align: center; }
-  #toast {
-    position: fixed; top: 65px; left: 50%; transform: translateX(-50%); z-index: 200;
-    background: #10b981; color: #fff; padding: 9px 18px; border-radius: 30px; font-size: 13px;
-    font-weight: 700; display: none; box-shadow: 0 6px 20px rgba(0,0,0,.3);
+  .login-box {
+    width: 100%; max-width: 360px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 26px; padding: 28px 22px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
   }
-  .tab { display: none; }
-  .tab.active { display: block; }
-  .item-row { padding: 10px; border-radius: 12px; background: var(--card2); margin-bottom: 7px; font-size: 13px; }
-  .big-unit { font-size: 42px; font-weight: 800; color: var(--green); text-align: center; margin: 10px 0; }
-  .muted { color: var(--muted); font-size: 12px; }
+  .pass-wrap { position: relative; }
+  .pass-eye {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 200;
+    background: var(--green); color: #fff; padding: 10px 20px; border-radius: 30px; font-size: 13px;
+    font-weight: 700; display: none; box-shadow: 0 8px 25px rgba(0,0,0,0.4); white-space: nowrap;
+  }
+  .admin-only, .editor-only { display: none; }
 </style>
 </head>
 <body>
 
 <div id="toast"></div>
 
+<!-- شاشة تسجيل الدخول النظيفة (بدون أي تلميحات للباسوورد أو اليوزر) -->
 <div id="loginScreen">
   <div class="login-box">
-    <div style="font-size:40px;margin-bottom:6px">📦</div>
-    <h2 style="margin:0 0 4px">عروض أسعار الورقيات</h2>
-    <div class="muted" style="margin-bottom:16px">سجّل دخولك للمتابعة</div>
-    <input id="loginUser" placeholder="اسم المستخدم (ريمون)" style="margin-bottom:10px">
-    <input id="loginPass" type="password" placeholder="كلمة المرور (1234)">
-    <label style="display:flex;align-items:center;gap:6px;justify-content:center;margin-top:10px">
+    <div style="width:60px;height:60px;border-radius:18px;background:var(--surface2);border:1px solid var(--border);display:grid;place-items:center;font-size:28px;margin:0 auto 14px">📦</div>
+    <h2 style="margin:0 0 4px;font-size:20px">عروض أسعار الورقيات</h2>
+    <div class="muted" style="margin-bottom:20px">تسجيل الدخول للنظام</div>
+
+    <input id="loginUser" placeholder="اسم المستخدم" autocomplete="off" style="margin-bottom:10px">
+    <div class="pass-wrap">
+      <input id="loginPass" type="password" placeholder="كلمة المرور" autocomplete="off" style="padding-left:40px">
+      <button type="button" class="pass-eye" onclick="togglePassEye()">👁️</button>
+    </div>
+
+    <label style="display:flex;align-items:center;gap:6px;justify-content:center;margin-top:12px;cursor:pointer">
       <input type="checkbox" id="rememberMe" checked style="width:auto"> تذكرني على هذا الجهاز
     </label>
-    <button class="btn" onclick="doLogin()">دخول 🔐</button>
+    <button class="btn btn-green" onclick="doLogin()" style="margin-top:14px">دخول</button>
   </div>
 </div>
 
+<!-- الشريط العلوي -->
 <div class="topbar">
   <div class="brand">
-    <span>📦 عروض الورقيات</span>
-    <span class="badge-role" id="userBadge">...</span>
+    <span class="brand-title">عروض الورقيات</span>
+    <span class="role-pill" id="userBadge">...</span>
   </div>
   <div class="top-actions">
+    <button class="ai-fab-top" onclick="openSheet('aiSheet')">✨ المساعد</button>
     <button class="icon-btn" title="تحديث" onclick="loadInitial(true)">🔄</button>
-    <button class="icon-btn" title="تبديل الوضع" onclick="toggleTheme()">🌓</button>
+    <button class="icon-btn" title="الوضع الليلي/النهاري" onclick="toggleTheme()">🌓</button>
     <button class="icon-btn" title="خروج" onclick="logout()">🚪</button>
   </div>
 </div>
 
 <div class="wrap">
 
-  <!-- 1. تبويب العروض -->
-  <div id="tab-offers" class="tab active">
-    <div class="card">
-      <div class="card-title">
-        <span>➕ تسجيل عرض سعر جديد</span>
-        <label style="margin:0;display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer">
-          <input type="checkbox" id="pinSupplier" style="width:auto"> تثبيت المورد
-        </label>
-      </div>
-      <label>الصنف (بحث فوري)</label>
-      <div class="ac-wrap">
-        <input id="offItem" placeholder="اكتب اسم الصنف..." oninput="showAC(this,'acOffItem',onOfferItemPick)">
-        <div id="acOffItem" class="ac-list"></div>
-      </div>
-      <label>المورد</label>
-      <div class="ac-wrap">
-        <input id="offSup" placeholder="اختر أو ابحث عن المورد..." oninput="showSupAC(this,'acOffSup')">
-        <div id="acOffSup" class="ac-list"></div>
-      </div>
-      <div class="row3">
-        <div><label>سعر الكرتونة</label><input id="offCarton" type="number" step="0.01" placeholder="0.00" oninput="calcFromCarton()"></div>
-        <div><label>سعر القطعة</label><input id="offPiece" type="number" step="0.01" placeholder="0.00" oninput="calcFromPiece()"></div>
-        <div><label>عدد القطع</label><input id="offPack" type="number" step="1" placeholder="1" oninput="calcOnPackChange()"></div>
-      </div>
-      <div id="packChips" class="chips"></div>
-      <label id="savePackWrap" style="display:none;align-items:center;gap:6px;margin-top:6px">
-        <input type="checkbox" id="savePackChk" style="width:auto"> حفظ العبوة دي كمرجع للصنف في الإعدادات
-      </label>
-      <div id="offerRadar" class="radar"></div>
+  <!-- ==================== 1. الرئيسية (بحث موحد: وحدات + أفضل سعر + آخر سعر + أرشيف) ==================== -->
+  <div id="tab-home" class="tab active">
+    <div class="search-hero ac-wrap">
+      <span class="s-ic">🔍</span>
+      <input id="mainSearch" placeholder="ابحث عن أي صنف (الأسعار والوحدات)..." oninput="showAC(this,'acMain',onMainItemPick)">
+      <div id="acMain" class="ac-list"></div>
+    </div>
 
-      <div class="acc" style="margin-top:10px">
-        <div class="acc-head" onclick="toggleAcc(this)">
-          <span>📅 التاريخ، الملاحظات، وحاسبة الخصم/البونص</span><span class="chev">▼</span>
-        </div>
-        <div class="acc-body">
-          <label>التاريخ (تلقائي بتاريخ النهاردة)</label>
-          <input id="offDate" type="date">
-          <div class="row2">
-            <div><label>خصم %</label><input id="offDiscPct" type="number" step="0.1" placeholder="مثال: 2.5" oninput="applyDiscount()"></div>
-            <div><label>بونص (10+1)</label><input id="offBonus" placeholder="مثال: 10+1" oninput="applyDiscount()"></div>
+    <!-- كارت الصنف الموحد -->
+    <div id="unifiedCard" style="display:none">
+      <div class="card">
+        <div class="prod-head">
+          <div class="prod-name" id="uItemName">...</div>
+          <div class="unit-badge">
+            <div class="u-num" id="uPackVal">-</div>
+            <div class="u-lbl">قطعة/كرتونة</div>
           </div>
-          <label>ملاحظات</label>
-          <input id="offNotes" placeholder="كاش، عرض كمية، إلخ...">
+        </div>
+
+        <div class="chips" id="periodChips">
+          <span class="chip active" onclick="setQueryDays(null,this)">الافتراضي (<b id="defDaysLbl">3</b> يوم)</span>
+          <span class="chip" onclick="setQueryDays(7,this)">7 أيام</span>
+          <span class="chip" onclick="setQueryDays(15,this)">15 يوم</span>
+          <span class="chip" onclick="setQueryDays(30,this)">30 يوم</span>
+          <span class="chip" onclick="setQueryDays(0,this)">الكل</span>
+        </div>
+
+        <div id="uKpis"></div>
+
+        <div class="row2 editor-only" id="uQuickActions" style="margin-top:8px">
+          <button class="btn btn-green btn-sm" style="width:100%" onclick="quickOfferFromHome()">➕ سجل عرض</button>
+          <button class="btn btn-ghost btn-sm" style="width:100%" onclick="quickOrderFromHome()">🛒 أضف لأوردر</button>
         </div>
       </div>
-      <button class="btn btn-green" onclick="submitOffer()">💾 حفظ العرض في الشيت</button>
-    </div>
 
-    <div class="acc">
-      <div class="acc-head" onclick="toggleAcc(this)">
-        <span>✨ إدخال ذكي بالـ AI (صورة / واتساب / صوت)</span><span class="chev">▼</span>
-      </div>
-      <div class="acc-body">
-        <textarea id="aiText" rows="3" placeholder="الصق رسالة المندوب هنا أو اضغط زر المايك..."></textarea>
-        <div class="row2" style="margin-top:8px">
-          <button class="btn btn-purple btn-sm" style="width:100%" onclick="startVoice()">🎙️ تسجيل بالصوت</button>
-          <label class="btn btn-amber btn-sm" style="width:100%;text-align:center;margin:0;cursor:pointer">
-            📸 رفع صورة قائمة
-            <input type="file" id="aiImg" accept="image/*" style="display:none" onchange="toast('تم اختيار الصورة، اضغط تحليل')">
-          </label>
+      <div class="acc">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span>📋 كل عروض الموردين في الفترة</span><span class="chev">▼</span>
         </div>
-        <button class="btn" onclick="runAiParse()">✨ تحليل واستخراج الأصناف</button>
-        <div id="aiPreview" style="margin-top:10px"></div>
+        <div class="acc-body" id="uOffersList"></div>
       </div>
     </div>
 
+    <!-- الأرشيف والبحث في القديم (مطوي) -->
     <div class="acc">
       <div class="acc-head" onclick="toggleAcc(this)">
-        <span>🗂️ البحث في العروض القديمة (تعديل / حذف)</span><span class="chev">▼</span>
+        <span>🗂️ أرشيف العروض القديمة والبحث بالتاريخ</span><span class="chev">▼</span>
       </div>
       <div class="acc-body">
         <div class="row2">
-          <input id="archItem" placeholder="بحث بالصنف...">
-          <input id="archSup" placeholder="بحث بالمورد...">
+          <input id="archItem" placeholder="اسم الصنف...">
+          <input id="archSup" placeholder="اسم المورد...">
         </div>
-        <div class="row2" style="margin-top:6px">
+        <div class="row2" style="margin-top:8px">
           <input id="archFrom" type="date">
           <input id="archTo" type="date">
         </div>
-        <button class="btn btn-sm" style="width:100%;margin-top:8px" onclick="searchArchive()">🔍 بحث في الأرشيف</button>
+        <button class="btn btn-sm" style="width:100%;margin-top:10px" onclick="searchArchive()">🔍 بحث في الأرشيف</button>
         <div id="archResults" style="margin-top:10px"></div>
       </div>
     </div>
   </div>
 
-  <!-- 2. تبويب استعلام وتقارير -->
-  <div id="tab-query" class="tab">
-    <div class="card">
-      <div class="card-title"><span>🔍 استعلام أفضل سعر وآخر سعر</span></div>
-      <div class="ac-wrap">
-        <input id="qItem" placeholder="ابحث عن الصنف..." oninput="showAC(this,'acQItem',runItemQuery)">
-        <div id="acQItem" class="ac-list"></div>
-      </div>
-      <div class="chips" id="periodChips">
-        <span class="chip active" onclick="setQueryDays(null,this)">الافتراضي (<b id="defDaysLbl">3</b> يوم)</span>
-        <span class="chip" onclick="setQueryDays(7,this)">7 أيام</span>
-        <span class="chip" onclick="setQueryDays(15,this)">15 يوم</span>
-        <span class="chip" onclick="setQueryDays(30,this)">30 يوم</span>
-        <span class="chip" onclick="setQueryDays(0,this)">الكل</span>
-      </div>
-      <div id="qSummary"></div>
-    </div>
+  <!-- ==================== 2. التقارير والمقارنات ==================== -->
+  <div id="tab-reports" class="tab">
+    <div class="sec-title">التقارير وتحليل السوق</div>
 
-    <div class="acc">
-      <div class="acc-head" onclick="toggleAcc(this)"><span>📋 كل عروض الموردين للصنف في الفترة</span><span class="chev">▼</span></div>
-      <div class="acc-body" id="qOffersList"><div class="muted">اختر صنفاً أولاً</div></div>
-    </div>
-
-    <div class="acc">
-      <div class="acc-head" onclick="toggleAcc(this)"><span>📊 تقارير السوق ومقارنة الموردين (Excel)</span><span class="chev">▼</span></div>
+    <div class="acc open">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        <span>🏆 أفضل أسعار السوق في فترة</span><span class="chev">▼</span>
+      </div>
       <div class="acc-body">
         <label>مدة التقرير (بالأيام)</label>
         <input id="repDays" type="number" value="7">
-        <div class="row2" style="margin-top:8px">
-          <button class="btn btn-green btn-sm" style="width:100%" onclick="runBestMarketReport()">🏆 أفضل أسعار السوق</button>
+        <div class="row2" style="margin-top:10px">
+          <button class="btn btn-green btn-sm" style="width:100%" onclick="runBestMarketReport()">عرض التقرير</button>
           <button class="btn btn-purple btn-sm" style="width:100%" onclick="exportLastReport()">📥 تصدير Excel</button>
         </div>
-        <hr style="border-color:var(--border);margin:12px 0">
-        <label>مقارنة مورد ضد مورد</label>
-        <div class="row2"><select id="cmpSup1"></select><select id="cmpSup2"></select></div>
-        <button class="btn btn-sm" style="width:100%;margin-top:6px" onclick="runCompareReport()">⚔️ قارن الموردين</button>
-        <div id="repResults" style="margin-top:10px"></div>
       </div>
     </div>
 
     <div class="acc">
-      <div class="acc-head" onclick="toggleAcc(this)"><span>🤖 اسأل المساعد الذكي عن بياناتك</span><span class="chev">▼</span></div>
+      <div class="acc-head" onclick="toggleAcc(this)">
+        <span>⚔️ مقارنة مورد ضد مورد</span><span class="chev">▼</span>
+      </div>
       <div class="acc-body">
-        <input id="aiQ" placeholder="مثال: مين أرخص مورد في الحفاضات آخر أسبوع؟">
-        <button class="btn btn-purple btn-sm" style="width:100%;margin-top:8px" onclick="askAi()">✨ اسأل الآن</button>
-        <div id="aiAnswer" class="item-row" style="margin-top:8px;display:none;white-space:pre-wrap"></div>
+        <div class="row2"><select id="cmpSup1"></select><select id="cmpSup2"></select></div>
+        <button class="btn btn-sm" style="width:100%;margin-top:10px" onclick="runCompareReport()">قارن الآن</button>
       </div>
     </div>
+
+    <div id="repResults"></div>
   </div>
 
-  <!-- 3. تبويب الأوردرات -->
+  <!-- ==================== 3. الأوردرات (للأدمن والمدخل فقط) ==================== -->
   <div id="tab-orders" class="tab">
     <div class="card">
-      <div class="card-title">
-        <span>🛒 إضافة أوردر جديد</span>
-        <input id="ordDate" type="date" style="width:140px;padding:5px 8px;font-size:12px" onchange="loadOrders()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-weight:800;font-size:15px">🛒 أوردرات اليوم</span>
+        <input id="ordDate" type="date" style="width:145px;padding:6px 10px;font-size:12px" onchange="loadOrders()">
       </div>
       <div class="ac-wrap">
-        <input id="ordItem" placeholder="اختر الصنف..." oninput="showAC(this,'acOrdItem',onOrderItemPick)">
+        <input id="ordItem" placeholder="ابحث عن الصنف..." oninput="showAC(this,'acOrdItem',onOrderItemPick)">
         <div id="acOrdItem" class="ac-list"></div>
       </div>
       <div class="row3" style="margin-top:6px">
@@ -300,47 +373,41 @@
       </div>
       <button class="btn btn-green" onclick="submitOrder()">➕ إضافة لأوردر اليوم</button>
     </div>
+
     <div id="ordersGrouped"></div>
+
     <div class="acc">
       <div class="acc-head" onclick="toggleAcc(this)"><span>📝 مسودة النواقص السريعة</span><span class="chev">▼</span></div>
       <div class="acc-body">
         <div class="row2"><input id="draftItem" placeholder="اسم الصنف..."><input id="draftQty" type="number" placeholder="الكمية"></div>
-        <button class="btn btn-amber btn-sm" style="width:100%;margin-top:6px" onclick="addDraft()">إضافة للمسودة</button>
+        <button class="btn btn-amber btn-sm" style="width:100%;margin-top:8px" onclick="addDraft()">إضافة للمسودة</button>
         <div id="draftList" style="margin-top:10px"></div>
       </div>
     </div>
   </div>
 
-  <!-- 4. تبويب الوحدات السريع -->
-  <div id="tab-units" class="tab">
-    <div class="card" style="padding:20px 14px">
-      <div style="text-align:center;font-size:18px;font-weight:800;margin-bottom:10px">📦 بحث وحدات الأصناف السريع</div>
-      <div class="ac-wrap">
-        <input id="unitSearch" placeholder="اكتب اسم الصنف زي بحث جوجل..." style="font-size:16px;padding:13px" oninput="showAC(this,'acUnit',showUnitCard)">
-        <div id="acUnit" class="ac-list"></div>
-      </div>
-      <div id="unitCard" style="margin-top:14px"></div>
-    </div>
-  </div>
-
-  <!-- 5. تبويب الإعدادات -->
+  <!-- ==================== 4. الإعدادات (للأدمن فقط) ==================== -->
   <div id="tab-settings" class="tab">
+    <div class="sec-title">إعدادات الشيت والصلاحيات</div>
+
     <div class="acc">
-      <div class="acc-head" onclick="toggleAcc(this)"><span>⏱️ مدة البحث الافتراضية للشيت والتطبيق</span><span class="chev">▼</span></div>
+      <div class="acc-head" onclick="toggleAcc(this)"><span>⏱️ مدة البحث الافتراضية</span><span class="chev">▼</span></div>
       <div class="acc-body">
-        <label>عدد الأيام (مربوط بالخلية J1 في شيت اعدادات)</label>
+        <label>عدد الأيام (الخلية J1 في شيت اعدادات)</label>
         <input id="setDays" type="number">
         <button class="btn btn-sm" style="width:100%;margin-top:8px" onclick="saveGlobalDays()">💾 حفظ المدة</button>
       </div>
     </div>
+
     <div class="acc">
-      <div class="acc-head" onclick="toggleAcc(this)"><span>🏷️ تكويد وإدارة الأصناف</span><span class="chev">▼</span></div>
+      <div class="acc-head" onclick="toggleAcc(this)"><span>🏷️ تكويد صنف جديد</span><span class="chev">▼</span></div>
       <div class="acc-body">
         <input id="newItemName" placeholder="اسم الصنف الجديد...">
-        <input id="newItemPack" type="number" placeholder="عدد القطع في الكرتونة (اختياري)" style="margin-top:6px">
+        <input id="newItemPack" type="number" placeholder="عدد القطع في الكرتونة (اختياري)" style="margin-top:8px">
         <button class="btn btn-green btn-sm" style="width:100%;margin-top:8px" onclick="addNewItem()">➕ تكويد الصنف</button>
       </div>
     </div>
+
     <div class="acc">
       <div class="acc-head" onclick="toggleAcc(this)"><span>🚚 إضافة مورد جديد</span><span class="chev">▼</span></div>
       <div class="acc-body">
@@ -348,23 +415,25 @@
         <button class="btn btn-green btn-sm" style="width:100%;margin-top:8px" onclick="addNewSup()">➕ إضافة المورد</button>
       </div>
     </div>
+
     <div class="acc">
-      <div class="acc-head" onclick="toggleAcc(this)"><span>🔐 المستخدمين والصلاحيات</span><span class="chev">▼</span></div>
+      <div class="acc-head" onclick="toggleAcc(this)"><span>🔐 إدارة المستخدمين والصلاحيات</span><span class="chev">▼</span></div>
       <div class="acc-body">
         <div class="row2"><input id="uName" placeholder="اسم المستخدم"><input id="uPass" placeholder="كلمة المرور"></div>
-        <select id="uRole" style="margin-top:6px">
-          <option value="editor">مدخل بيانات</option>
-          <option value="viewer">مشاهد فقط</option>
-          <option value="admin">أدمن</option>
+        <select id="uRole" style="margin-top:8px">
+          <option value="viewer">مشاهد فقط (Viewer - استعلام وتقارير)</option>
+          <option value="editor">مدخل بيانات (Editor)</option>
+          <option value="admin">أدمن (Admin - تحكم كامل)</option>
         </select>
         <button class="btn btn-sm" style="width:100%;margin-top:8px" onclick="addUser()">➕ إضافة مستخدم</button>
-        <div id="usersList" style="margin-top:10px"></div>
+        <div id="usersList" style="margin-top:12px"></div>
       </div>
     </div>
+
     <div class="acc">
-      <div class="acc-head" onclick="toggleAcc(this)"><span>✨ إعداد مفتاح الذكاء الاصطناعي (Gemini API)</span><span class="chev">▼</span></div>
+      <div class="acc-head" onclick="toggleAcc(this)"><span>✨ مفتاح المساعد الذكي (API Key)</span><span class="chev">▼</span></div>
       <div class="acc-body">
-        <input id="aiKeyIn" type="password" placeholder="AIzaSy...">
+        <input id="aiKeyIn" type="password" placeholder="أدخل مفتاح الـ API...">
         <button class="btn btn-purple btn-sm" style="width:100%;margin-top:8px" onclick="saveAiKey()">💾 حفظ المفتاح</button>
       </div>
     </div>
@@ -372,19 +441,87 @@
 
 </div>
 
-<div class="nav">
-  <button class="nav-btn active" onclick="switchTab('offers',this)"><span class="ic">➕</span>العروض</button>
-  <button class="nav-btn" onclick="switchTab('query',this)"><span class="ic">🔍</span>استعلام</button>
-  <button class="nav-btn" onclick="switchTab('orders',this)"><span class="ic">🛒</span>الأوردرات</button>
-  <button class="nav-btn" onclick="switchTab('units',this)"><span class="ic">📦</span>الوحدات</button>
-  <button class="nav-btn" onclick="switchTab('settings',this)"><span class="ic">⚙️</span>الإعدادات</button>
+<!-- شريط التنقل السفلي العائم (Floating Pill Dock) -->
+<div class="dock-wrap">
+  <div class="dock">
+    <button class="dock-btn active" onclick="switchTab('home',this)"><span class="ic">🏠</span>الرئيسية</button>
+    <button class="dock-btn" onclick="switchTab('reports',this)"><span class="ic">📊</span>التقارير</button>
+    <button class="dock-fab editor-only" id="fabAddOffer" onclick="openSheet('offerSheet')" title="تسجيل عرض جديد">＋</button>
+    <button class="dock-btn editor-only" id="navOrders" onclick="switchTab('orders',this)"><span class="ic">🛒</span>الأوردرات</button>
+    <button class="dock-btn admin-only" id="navSettings" onclick="switchTab('settings',this)"><span class="ic">⚙️</span>الإعدادات</button>
+  </div>
+</div>
+
+<!-- نافذة تسجيل عرض جديد المنزلقة (Bottom Sheet) -->
+<div class="sheet-backdrop" id="offerSheet" onclick="if(event.target===this) closeSheet('offerSheet')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <span style="font-weight:800;font-size:16px">➕ تسجيل عرض سعر جديد</span>
+      <label style="margin:0;display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer">
+        <input type="checkbox" id="pinSupplier" style="width:auto"> تثبيت المورد
+      </label>
+    </div>
+
+    <label>الصنف</label>
+    <div class="ac-wrap">
+      <input id="offItem" placeholder="اكتب اسم الصنف..." oninput="showAC(this,'acOffItem',onOfferItemPick)">
+      <div id="acOffItem" class="ac-list"></div>
+    </div>
+
+    <label>المورد</label>
+    <div class="ac-wrap">
+      <input id="offSup" placeholder="اختر المورد..." oninput="showSupAC(this,'acOffSup')">
+      <div id="acOffSup" class="ac-list"></div>
+    </div>
+
+    <div class="row3">
+      <div><label>سعر الكرتونة</label><input id="offCarton" type="number" step="0.01" placeholder="0.00" oninput="calcFromCarton()"></div>
+      <div><label>سعر القطعة</label><input id="offPiece" type="number" step="0.01" placeholder="0.00" oninput="calcFromPiece()"></div>
+      <div><label>عدد القطع</label><input id="offPack" type="number" step="1" placeholder="1" oninput="calcOnPackChange()"></div>
+    </div>
+    <div id="packChips" class="chips"></div>
+    <label id="savePackWrap" style="display:none;align-items:center;gap:6px;margin-top:6px">
+      <input type="checkbox" id="savePackChk" style="width:auto"> حفظ العبوة كمرجع للصنف
+    </label>
+    <div id="offerRadar" class="radar"></div>
+
+    <div class="acc" style="margin-top:10px">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        <span>خيارات إضافية (تاريخ / خصم / ملاحظة)</span><span class="chev">▼</span>
+      </div>
+      <div class="acc-body">
+        <label>التاريخ</label><input id="offDate" type="date">
+        <div class="row2">
+          <div><label>خصم %</label><input id="offDiscPct" type="number" step="0.1" placeholder="2.5" oninput="applyDiscount()"></div>
+          <div><label>بونص (10+1)</label><input id="offBonus" placeholder="10+1" oninput="applyDiscount()"></div>
+        </div>
+        <label>ملاحظات</label><input id="offNotes" placeholder="كاش، عرض كمية...">
+      </div>
+    </div>
+
+    <button class="btn btn-green" onclick="submitOffer()">💾 حفظ العرض</button>
+  </div>
+</div>
+
+<!-- نافذة المساعد الذكي المنزلقة (AI Bottom Sheet) -->
+<div class="sheet-backdrop" id="aiSheet" onclick="if(event.target===this) closeSheet('aiSheet')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <span style="font-weight:800;font-size:16px">✨ اسأل المساعد الذكي عن بياناتك</span>
+      <button class="icon-btn" onclick="closeSheet('aiSheet')" style="width:30px;height:30px">✕</button>
+    </div>
+    <div id="aiAnswer" class="item-row" style="display:none;line-height:1.8;font-size:13.5px;margin-bottom:10px"></div>
+    <input id="aiQ" placeholder="اسأل عن أي صنف أو مورد أو مقارنة..." onkeydown="if(event.key==='Enter') askAi()">
+    <button class="btn btn-purple" onclick="askAi()">✨ اسأل الآن</button>
+  </div>
 </div>
 
 <script>
-// ⬇️⬇️⬇️ ضع رابط الـ Web App بتاعك من الخطوة 1 هنا بين علامتي التنصيص ⬇️⬇️⬇️
-const API_URL = 'https://script.google.com/macros/s/AKfycbwaJhAD6cPxwUZyB4KihpYNZ4FbFtuGRdNrK_b530P-zEMjBxU0T4xhAKO2Ou4LLoKHSg/exec';
+// ⬇️⬇️⬇️ ضع رابط الـ Web App بتاعك هنا ⬇️⬇️⬇️
+https://script.google.com/macros/s/AKfycbwaJhAD6cPxwUZyB4KihpYNZ4FbFtuGRdNrK_b530P-zEMjBxU0T4xhAKO2Ou4LLoKHSg/exec';
 
-// جسر الاتصال بـ Google Apps Script من خارج جوجل (GitHub / APK)
 window.google = {
   script: {
     run: new Proxy({}, {
@@ -425,7 +562,7 @@ function callApi(action, args, onSuccess, onFailure) {
   });
 }
 
-let STATE = { user: null, items: [], suppliers: [], packsMap: {}, searchDays: 3, today: '', lastEdited: 'carton', qDays: null, lastReport: [] };
+let STATE = { user: null, items: [], suppliers: [], packsMap: {}, searchDays: 3, today: '', lastEdited: 'carton', qDays: null, currentItem: '', lastReport: [] };
 
 function normAr(s) { return String(s || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim(); }
 function toast(msg, err) {
@@ -436,11 +573,29 @@ function toast(msg, err) {
 function toggleTheme() { document.body.classList.toggle('light'); localStorage.setItem('theme', document.body.classList.contains('light') ? 'light' : 'dark'); }
 if (localStorage.getItem('theme') === 'light') document.body.classList.add('light');
 function toggleAcc(head) { head.parentElement.classList.toggle('open'); }
+function openSheet(id) { document.getElementById(id).classList.add('open'); }
+function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
+function togglePassEye() {
+  const inp = document.getElementById('loginPass');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
 function switchTab(id, btn) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + id).classList.add('active'); btn.classList.add('active');
+  document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
   if (id === 'orders') loadOrders();
+}
+
+function applyRoleUI(role) {
+  const isAdmin = role === 'admin';
+  const canEdit = role === 'admin' || role === 'editor';
+  document.querySelectorAll('.admin-only').forEach(el => el.style.display = isAdmin ? (el.classList.contains('dock-btn') ? 'flex' : 'block') : 'none');
+  document.querySelectorAll('.editor-only').forEach(el => {
+    if (!canEdit) el.style.display = 'none';
+    else el.style.display = el.classList.contains('dock-btn') ? 'flex' : (el.classList.contains('dock-fab') ? 'grid' : (el.classList.contains('row2') ? 'grid' : 'block'));
+  });
 }
 
 window.onload = () => {
@@ -449,6 +604,7 @@ window.onload = () => {
 };
 function doLogin() {
   const u = document.getElementById('loginUser').value.trim(), p = document.getElementById('loginPass').value.trim();
+  if (!u || !p) return toast('أدخل اسم المستخدم وكلمة المرور', true);
   google.script.run.withSuccessHandler(res => {
     if (!res.ok) return toast(res.msg, true);
     STATE.user = res.user;
@@ -459,7 +615,9 @@ function doLogin() {
 function logout() { localStorage.removeItem('paperAppUser'); location.reload(); }
 function enterApp() {
   document.getElementById('loginScreen').style.display = 'none';
-  document.getElementById('userBadge').textContent = `${STATE.user.name} (${STATE.user.role})`;
+  const roleAr = STATE.user.role === 'admin' ? 'أدمن' : (STATE.user.role === 'editor' ? 'مدخل' : 'مشاهد');
+  document.getElementById('userBadge').textContent = `${STATE.user.name} · ${roleAr}`;
+  applyRoleUI(STATE.user.role);
   loadInitial(false);
 }
 
@@ -477,14 +635,15 @@ function loadInitial(notify) {
     if (d.users && d.users.length) {
       document.getElementById('usersList').innerHTML = d.users.map(u => `
         <div class="item-row" style="display:flex;justify-content:space-between;align-items:center">
-          <div><b>${u.name}</b> <span class="muted">(${u.role} - ${u.status})</span></div>
-          <button class="btn btn-ghost btn-sm" onclick="toggleUser(${u.rowNum})">تبديل الحالة</button>
+          <div><b>${u.name}</b> <span class="muted">(${u.role} · ${u.status})</span></div>
+          <button class="btn btn-ghost btn-sm" onclick="toggleUser(${u.rowNum})">تبديل</button>
         </div>`).join('');
     }
-    if (notify) toast('تم تحديث البيانات من الشيت ✅');
+    if (notify) toast('تم التحديث من الشيت ✅');
   }).withFailureHandler(e => toast(e.message, true)).getInitialData(STATE.user.role);
 }
 
+// البحث الفوري
 function showAC(input, listId, onPick) {
   const q = normAr(input.value), box = document.getElementById(listId);
   if (!q) { box.style.display = 'none'; return; }
@@ -508,12 +667,66 @@ function showSupAC(input, listId) {
   box.style.display = 'block';
 }
 
+// الرئيسية الموحدة (وحدات + أسعار)
+function onMainItemPick(itemName) {
+  STATE.currentItem = itemName;
+  document.getElementById('unifiedCard').style.display = 'block';
+  document.getElementById('uItemName').textContent = itemName;
+  const packs = STATE.packsMap[itemName] || [];
+  document.getElementById('uPackVal').textContent = packs.length ? packs.join(' / ') : '—';
+  runItemQuery(itemName);
+}
+
+function setQueryDays(d, el) {
+  STATE.qDays = d;
+  document.querySelectorAll('#periodChips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  if (STATE.currentItem) runItemQuery(STATE.currentItem);
+}
+
+function runItemQuery(itemName) {
+  const days = STATE.qDays === null ? STATE.searchDays : STATE.qDays;
+  google.script.run.withSuccessHandler(res => {
+    document.getElementById('uKpis').innerHTML = `
+      <div class="kpi-grid">
+        <div class="kpi green">
+          <div class="lbl">🟢 أفضل سعر</div>
+          <div class="val">${res.best ? res.best.cartonPrice + ' ج' : '—'}</div>
+          <div class="muted">${res.best ? `${res.best.supplier}<br>${res.best.piecePrice} ج/ق · ${res.best.date}` : 'لا يوجد عرض'}</div>
+        </div>
+        <div class="kpi blue">
+          <div class="lbl">🔵 آخر سعر</div>
+          <div class="val">${res.latest ? res.latest.cartonPrice + ' ج' : '—'}</div>
+          <div class="muted">${res.latest ? `${res.latest.supplier}<br>${res.latest.piecePrice} ج/ق · ${res.latest.date}` : 'لا يوجد عرض'}</div>
+        </div>
+      </div>`;
+    document.getElementById('uOffersList').innerHTML = res.periodOffers.length
+      ? res.periodOffers.map((r, i) => `
+        <div class="item-row" style="border-right:3px solid ${i===0?'var(--green)':'var(--border)'}">
+          <div style="display:flex;justify-content:space-between"><b>${r.supplier}</b><span style="color:var(--green);font-weight:800">${r.cartonPrice} ج</span></div>
+          <div class="muted">${r.piecePrice} ج/ق · عبوة ${r.packSize} · ${r.date} ${r.notes ? '· ' + r.notes : ''}</div>
+        </div>`).join('') : '<div class="muted">لا توجد عروض في هذه الفترة</div>';
+  }).getItemAnalysis(itemName, days);
+}
+
+function quickOfferFromHome() {
+  openSheet('offerSheet');
+  document.getElementById('offItem').value = STATE.currentItem;
+  onOfferItemPick(STATE.currentItem);
+}
+function quickOrderFromHome() {
+  switchTab('orders', document.getElementById('navOrders'));
+  document.getElementById('ordItem').value = STATE.currentItem;
+  onOrderItemPick(STATE.currentItem);
+}
+
+// تسجيل عرض جديد
 function onOfferItemPick(itemName) {
   const packs = STATE.packsMap[itemName] || [];
   const chips = document.getElementById('packChips'), saveWrap = document.getElementById('savePackWrap');
   if (packs.length === 1) {
     document.getElementById('offPack').value = packs[0];
-    chips.innerHTML = `<span class="chip active">عبوة معتمدة: ${packs[0]} قطعة</span>`;
+    chips.innerHTML = `<span class="chip active">عبوة: ${packs[0]} ق</span>`;
     saveWrap.style.display = 'none';
   } else if (packs.length > 1) {
     document.getElementById('offPack').value = packs[0];
@@ -521,14 +734,14 @@ function onOfferItemPick(itemName) {
     saveWrap.style.display = 'none';
   } else {
     document.getElementById('offPack').value = '';
-    chips.innerHTML = `<span class="muted">لا توجد عبوة مسجلة — اكتبها يدوياً</span>`;
+    chips.innerHTML = `<span class="muted">اكتب عدد القطع يدوياً</span>`;
     saveWrap.style.display = 'flex';
   }
   google.script.run.withSuccessHandler(res => {
     const r = document.getElementById('offerRadar');
     if (res.best) {
-      r.className = 'radar good'; r.style.display = 'block';
-      r.innerHTML = `📡 أفضل سعر حالياً: <b>${res.best.cartonPrice} ج</b> (${res.best.piecePrice} ج/ق) عند <b>${res.best.supplier}</b> بتاريخ ${res.best.date}`;
+      r.style.display = 'block';
+      r.innerHTML = `📡 أفضل سعر حالياً: <b>${res.best.cartonPrice} ج</b> عند <b>${res.best.supplier}</b> (${res.best.date})`;
     } else { r.style.display = 'none'; }
   }).getItemAnalysis(itemName, STATE.searchDays);
 }
@@ -567,58 +780,39 @@ function submitOffer() {
     document.getElementById('offCarton').value = ''; document.getElementById('offPiece').value = '';
     document.getElementById('offPack').value = ''; document.getElementById('offNotes').value = '';
     document.getElementById('offerRadar').style.display = 'none';
+    closeSheet('offerSheet');
   }).withFailureHandler(e => toast(e.message, true)).saveOffer(data, STATE.user.role);
 }
 
+// الأرشيف
 function searchArchive() {
+  const isAdmin = STATE.user.role === 'admin';
   google.script.run.withSuccessHandler(res => {
     const box = document.getElementById('archResults');
     if (!res.rows.length) { box.innerHTML = '<div class="muted">لا توجد نتائج</div>'; return; }
     box.innerHTML = res.rows.map(r => `
       <div class="item-row">
         <div style="font-weight:700">${r.item}</div>
-        <div class="muted">${r.supplier} | ${r.date} | عبوة: ${r.packSize}</div>
+        <div class="muted">${r.supplier} · ${r.date} · عبوة ${r.packSize}</div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
-          <span style="color:var(--green);font-weight:800">كرتونة: ${r.cartonPrice} ج | قطعة: ${r.piecePrice} ج</span>
-          <button class="btn btn-red btn-sm" onclick="delOffer(${r.rowNum},'${r.sig.replace(/'/g,"\\'")}')">🗑️ حذف</button>
+          <span style="color:var(--green);font-weight:800">${r.cartonPrice} ج (${r.piecePrice} ج/ق)</span>
+          ${isAdmin ? `<button class="btn btn-red btn-sm" onclick="delOffer(${r.rowNum},'${r.sig.replace(/'/g,"\\'")}')">حذف</button>` : ''}
         </div>
       </div>`).join('');
   }).getOffers({ item: document.getElementById('archItem').value, supplier: document.getElementById('archSup').value, dateFrom: document.getElementById('archFrom').value, dateTo: document.getElementById('archTo').value, limit: 50 });
 }
 function delOffer(rowNum, sig) {
-  if (!confirm('هل أنت متأكد من حذف هذا العرض؟')) return;
+  if (!confirm('تأكيد حذف هذا العرض؟')) return;
   google.script.run.withSuccessHandler(() => { toast('تم الحذف ✅'); searchArchive(); })
     .withFailureHandler(e => toast(e.message, true)).deleteOffer(rowNum, sig, STATE.user.role);
 }
 
-function setQueryDays(d, el) {
-  STATE.qDays = d;
-  document.querySelectorAll('#periodChips .chip').forEach(c => c.classList.remove('active'));
-  el.classList.add('active');
-  const item = document.getElementById('qItem').value.trim();
-  if (item) runItemQuery(item);
-}
-function runItemQuery(itemName) {
-  const days = STATE.qDays === null ? STATE.searchDays : STATE.qDays;
-  google.script.run.withSuccessHandler(res => {
-    document.getElementById('qSummary').innerHTML = `
-      <div class="kpi-grid">
-        <div class="kpi green"><div class="lbl">🟢 أفضل سعر في الفترة</div><div class="val">${res.best ? res.best.cartonPrice + ' ج' : 'لا يوجد'}</div><div class="muted">${res.best ? `${res.best.supplier} (${res.best.piecePrice} ج/ق) - ${res.best.date}` : ''}</div></div>
-        <div class="kpi blue"><div class="lbl">🔵 آخر سعر مسجل</div><div class="val">${res.latest ? res.latest.cartonPrice + ' ج' : 'لا يوجد'}</div><div class="muted">${res.latest ? `${res.latest.supplier} (${res.latest.piecePrice} ج/ق) - ${res.latest.date}` : ''}</div></div>
-      </div>`;
-    document.getElementById('qOffersList').innerHTML = res.periodOffers.length
-      ? res.periodOffers.map((r, i) => `
-        <div class="item-row" style="border-right:4px solid ${i===0?'var(--green)':'var(--border)'}">
-          <b>${r.supplier}</b> — <span style="color:var(--green);font-weight:800">${r.cartonPrice} ج</span> (${r.piecePrice} ج/ق)
-          <div class="muted">${r.date} | عبوة: ${r.packSize} ${r.notes ? '| ' + r.notes : ''}</div>
-        </div>`).join('') : '<div class="muted">لا توجد عروض في هذه الفترة</div>';
-  }).getItemAnalysis(itemName, days);
-}
+// التقارير
 function runBestMarketReport() {
   google.script.run.withSuccessHandler(rows => {
     STATE.lastReport = rows;
-    document.getElementById('repResults').innerHTML = rows.slice(0, 60).map(r => `
-      <div class="item-row"><b>${r.item}</b><br><span style="color:var(--green);font-weight:800">${r.cartonPrice} ج</span> (${r.piecePrice} ج/ق) — <b>${r.supplier}</b> <span class="muted">(${r.date})</span></div>`).join('') || '<div class="muted">لا توجد بيانات</div>';
+    document.getElementById('repResults').innerHTML = rows.slice(0, 80).map(r => `
+      <div class="item-row"><b>${r.item}</b><div style="display:flex;justify-content:space-between;margin-top:4px"><span style="color:var(--green);font-weight:800">${r.cartonPrice} ج (${r.piecePrice} ج/ق)</span><span class="muted">${r.supplier} · ${r.date}</span></div></div>`).join('') || '<div class="muted">لا توجد بيانات</div>';
   }).getMarketReport({ type: 'bestMarket', days: document.getElementById('repDays').value || 7 });
 }
 function runCompareReport() {
@@ -636,6 +830,7 @@ function exportLastReport() {
   XLSX.writeFile(wb, `تقرير_ورقيات_${STATE.today}.xlsx`);
 }
 
+// الأوردرات
 function onOrderItemPick(itemName) {
   google.script.run.withSuccessHandler(res => {
     if (res.best) { document.getElementById('ordPrice').value = res.best.cartonPrice; document.getElementById('ordSup').value = res.best.supplier; }
@@ -644,7 +839,7 @@ function onOrderItemPick(itemName) {
 function submitOrder() {
   const data = { date: document.getElementById('ordDate').value || STATE.today, item: document.getElementById('ordItem').value.trim(), qty: document.getElementById('ordQty').value, price: document.getElementById('ordPrice').value, supplier: document.getElementById('ordSup').value.trim() };
   if (!data.item || !data.qty) return toast('اكتب الصنف والكمية', true);
-  google.script.run.withSuccessHandler(() => { toast('تمت الإضافة لأوردر اليوم ✅'); document.getElementById('ordItem').value = ''; loadOrders(); })
+  google.script.run.withSuccessHandler(() => { toast('تمت الإضافة للأوردر ✅'); document.getElementById('ordItem').value = ''; loadOrders(); })
     .withFailureHandler(e => toast(e.message, true)).saveOrderRow(data, STATE.user.role);
 }
 function loadOrders() {
@@ -655,8 +850,8 @@ function loadOrders() {
     document.getElementById('ordersGrouped').innerHTML = Object.keys(groups).map(sup => {
       const list = groups[sup], total = list.reduce((s, x) => s + x.total, 0);
       const waText = encodeURIComponent(`أوردر بتاريخ ${d}:\n` + list.map(x => `- ${x.item} | كمية: ${x.qty}`).join('\n'));
-      return `<div class="acc"><div class="acc-head" onclick="toggleAcc(this)"><span>🚚 ${sup} (${list.length} أصناف — <b style="color:var(--green)">${total.toLocaleString()} ج</b>)</span><span class="chev">▼</span></div><div class="acc-body">${list.map(x => `<div class="item-row" style="display:flex;justify-content:space-between;align-items:center"><div><b>${x.item}</b><div class="muted">${x.qty} × ${x.price} = ${x.total} ج</div></div><button class="btn btn-red btn-sm" onclick="delOrder(${x.rowNum})">✕</button></div>`).join('')}<a href="https://wa.me/?text=${waText}" target="_blank" class="btn btn-green btn-sm" style="display:block;text-align:center;text-decoration:none;margin-top:8px">📲 إرسال الأوردر واتساب</a></div></div>`;
-    }).join('') || '<div class="card muted" style="text-align:center">لا توجد أوردرات مسجلة لهذا اليوم</div>';
+      return `<div class="acc"><div class="acc-head" onclick="toggleAcc(this)"><span>🚚 ${sup} (${list.length} · <b style="color:var(--green)">${total.toLocaleString()} ج</b>)</span><span class="chev">▼</span></div><div class="acc-body">${list.map(x => `<div class="item-row" style="display:flex;justify-content:space-between;align-items:center"><div><b>${x.item}</b><div class="muted">${x.qty} × ${x.price} = ${x.total} ج</div></div><button class="btn btn-red btn-sm" onclick="delOrder(${x.rowNum})">✕</button></div>`).join('')}<a href="https://wa.me/?text=${waText}" target="_blank" class="btn btn-green btn-sm" style="display:block;text-align:center;text-decoration:none;margin-top:8px">📲 إرسال واتساب</a></div></div>`;
+    }).join('') || '<div class="card muted" style="text-align:center">لا توجد أوردرات لهذا اليوم</div>';
     document.getElementById('draftList').innerHTML = res.drafts.map(x => `<div class="item-row" style="display:flex;justify-content:space-between;align-items:center"><div><b>${x.item}</b> (${x.qty})</div><button class="btn btn-red btn-sm" onclick="delDraft(${x.rowNum})">✕</button></div>`).join('');
   }).getOrdersData(d);
 }
@@ -664,52 +859,30 @@ function delOrder(r) { google.script.run.withSuccessHandler(loadOrders).deleteOr
 function addDraft() { google.script.run.withSuccessHandler(() => { toast('تمت الإضافة للمسودة'); loadOrders(); }).saveDraftItem(document.getElementById('draftItem').value, document.getElementById('draftQty').value, STATE.user.role); }
 function delDraft(r) { google.script.run.withSuccessHandler(loadOrders).deleteDraftItem(r, STATE.user.role); }
 
-function showUnitCard(itemName) {
-  const packs = STATE.packsMap[itemName] || [];
-  document.getElementById('unitCard').innerHTML = `<div class="card" style="background:var(--card2);text-align:center"><div style="font-weight:800;font-size:15px">${itemName}</div><div class="big-unit">${packs.length ? packs.join(' / ') : 'غير مسجل'}</div><div class="muted" style="margin-bottom:12px">قطعة في الكرتونة</div><div class="row2"><button class="btn btn-sm" onclick="jumpToQuery('${itemName.replace(/'/g,"\\'")}')">💰 أفضل سعر</button><button class="btn btn-green btn-sm" onclick="jumpToOffer('${itemName.replace(/'/g,"\\'")}')">➕ تسجيل عرض</button></div></div>`;
-}
-function jumpToQuery(name) { switchTab('query', document.querySelectorAll('.nav-btn')[1]); document.getElementById('qItem').value = name; runItemQuery(name); }
-function jumpToOffer(name) { switchTab('offers', document.querySelectorAll('.nav-btn')[0]); document.getElementById('offItem').value = name; onOfferItemPick(name); }
-
-function saveGlobalDays() { google.script.run.withSuccessHandler(() => { toast('تم تحديث مدة البحث ✅'); loadInitial(false); }).withFailureHandler(e => toast(e.message, true)).updateSearchDays(document.getElementById('setDays').value, STATE.user.role); }
-function addNewItem() { google.script.run.withSuccessHandler(() => { toast('تم تكويد الصنف ✅'); document.getElementById('newItemName').value=''; loadInitial(false); }).withFailureHandler(e => toast(e.message, true)).manageItem('add', document.getElementById('newItemName').value, '', document.getElementById('newItemPack').value, STATE.user.role); }
-function addNewSup() { google.script.run.withSuccessHandler(() => { toast('تم إضافة المورد ✅'); document.getElementById('newSupName').value=''; loadInitial(false); }).withFailureHandler(e => toast(e.message, true)).manageSupplier('add', document.getElementById('newSupName').value, '', STATE.user.role); }
-function addUser() { google.script.run.withSuccessHandler(() => { toast('تم إضافة المستخدم ✅'); loadInitial(false); }).withFailureHandler(e => toast(e.message, true)).manageUser('add', { name: document.getElementById('uName').value, pass: document.getElementById('uPass').value, role: document.getElementById('uRole').value }, STATE.user.role); }
+// الإعدادات
+function saveGlobalDays() { google.script.run.withSuccessHandler(() => { toast('تم التحديث ✅'); loadInitial(false); }).withFailureHandler(e => toast(e.message, true)).updateSearchDays(document.getElementById('setDays').value, STATE.user.role); }
+function addNewItem() { google.script.run.withSuccessHandler(() => { toast('تم التكويد ✅'); document.getElementById('newItemName').value=''; loadInitial(false); }).withFailureHandler(e => toast(e.message, true)).manageItem('add', document.getElementById('newItemName').value, '', document.getElementById('newItemPack').value, STATE.user.role); }
+function addNewSup() { google.script.run.withSuccessHandler(() => { toast('تمت الإضافة ✅'); document.getElementById('newSupName').value=''; loadInitial(false); }).withFailureHandler(e => toast(e.message, true)).manageSupplier('add', document.getElementById('newSupName').value, '', STATE.user.role); }
+function addUser() { google.script.run.withSuccessHandler(() => { toast('تم إضافة المستخدم ✅'); document.getElementById('uName').value=''; document.getElementById('uPass').value=''; loadInitial(false); }).withFailureHandler(e => toast(e.message, true)).manageUser('add', { name: document.getElementById('uName').value, pass: document.getElementById('uPass').value, role: document.getElementById('uRole').value }, STATE.user.role); }
 function toggleUser(r) { google.script.run.withSuccessHandler(() => loadInitial(false)).manageUser('toggle', { rowNum: r }, STATE.user.role); }
-function saveAiKey() { google.script.run.withSuccessHandler(() => toast('تم حفظ مفتاح الذكاء الاصطناعي ✅')).withFailureHandler(e => toast(e.message, true)).setGeminiApiKey(document.getElementById('aiKeyIn').value, STATE.user.role); }
+function saveAiKey() { google.script.run.withSuccessHandler(() => toast('تم حفظ المفتاح ✅')).withFailureHandler(e => toast(e.message, true)).setGeminiApiKey(document.getElementById('aiKeyIn').value, STATE.user.role); }
 
-function startVoice() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return toast('المتصفح لا يدعم التسجيل الصوتي', true);
-  const rec = new SR(); rec.lang = 'ar-EG';
-  rec.onresult = e => { document.getElementById('aiText').value = e.results[0][0].transcript; toast('تم تحويل الصوت لنص 🎙️'); };
-  rec.start(); toast('تحدث الآن...');
-}
-function runAiParse() {
-  const text = document.getElementById('aiText').value.trim(), file = document.getElementById('aiImg').files[0];
-  if (!text && !file) return toast('اكتب نصاً أو اختر صورة أولاً', true);
-  toast('جاري التحليل بالذكاء الاصطناعي... ⏳');
-  const send = (b64, mime) => {
-    google.script.run.withSuccessHandler(rows => {
-      window._aiRows = rows;
-      document.getElementById('aiPreview').innerHTML = rows.map(r => `<div class="item-row"><b>${r.item}</b><br><span style="color:var(--green)">كرتونة: ${r.cartonPrice} | قطعة: ${r.piecePrice} | عبوة: ${r.packSize || 1}</span><div class="muted">${r.notes || ''}</div></div>`).join('') + `<button class="btn btn-green" onclick="saveAiRows()">✅ حفظ الكل (${rows.length} أصناف)</button>`;
-    }).withFailureHandler(e => toast(e.message, true)).aiParseOffer(text, b64, mime, STATE.user.role);
-  };
-  if (file) { const fr = new FileReader(); fr.onload = () => send(fr.result.split(',')[1], file.type); fr.readAsDataURL(file); } else send(null, null);
-}
-function saveAiRows() {
-  const sup = document.getElementById('offSup').value.trim();
-  if (!sup) return toast('اختر اسم المورد في خانة المورد فوق أولاً', true);
-  const rows = (window._aiRows || []).map(r => ({ ...r, supplier: sup, date: document.getElementById('offDate').value || STATE.today }));
-  google.script.run.withSuccessHandler(res => { toast(`تم حفظ ${res.count} عرض بنجاح ✅`); document.getElementById('aiPreview').innerHTML = ''; })
-    .withFailureHandler(e => toast(e.message, true)).saveBulkOffers(rows, STATE.user.role);
+// المساعد الذكي (بتنسيق Markdown نظيف بدون نجوم)
+function formatAiText(txt) {
+  return String(txt || '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/\*\*(.*?)\*\*/g, '<b style="color:var(--green)">$1</b>')
+    .replace(/\n/g, '<br>');
 }
 function askAi() {
   const q = document.getElementById('aiQ').value.trim();
   if (!q) return;
-  toast('جاري التفكير... ✨');
-  google.script.run.withSuccessHandler(ans => { const box = document.getElementById('aiAnswer'); box.style.display = 'block'; box.textContent = ans; })
-    .withFailureHandler(e => toast(e.message, true)).aiAskAssistant(q, document.getElementById('repDays').value || 15, STATE.user.role);
+  toast('جاري التحليل... ✨');
+  google.script.run.withSuccessHandler(ans => {
+    const box = document.getElementById('aiAnswer');
+    box.style.display = 'block';
+    box.innerHTML = formatAiText(ans);
+  }).withFailureHandler(e => toast(e.message, true)).aiAskAssistant(q, document.getElementById('repDays').value || 15, STATE.user.role);
 }
 </script>
 </body>
