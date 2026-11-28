@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>عروض أسعار الورقيات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --bg: #0b1120; --card: #151e32; --card2: #1e293b; --border: #283548;
+    --text: #f1f5f9; --muted: #94a3b8;
+    --green: #10b981; --blue: #38bdf8; --amber: #f59e0b; --purple: #a855f7; --red: #ef4444;
+    --accent: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  }
+  body.light {
+    --bg: #f1f5f9; --card: #ffffff; --card2: #e2e8f0; --border: #cbd5e1;
+    --text: #0f172a; --muted: #475569;
+  }
+  * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; transition: .25s; }
+  .topbar {
+    position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--border);
+    padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .brand { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .badge-role { font-size: 11px; padding: 2px 8px; border-radius: 20px; background: rgba(56,189,248,.15); color: var(--blue); }
+  .top-actions { display: flex; gap: 6px; }
+  .icon-btn {
+    background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    width: 34px; height: 34px; border-radius: 10px; cursor: pointer; font-size: 15px; display: grid; place-items: center;
+  }
+  .wrap { max-width: 640px; margin: auto; padding: 12px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12);
+  }
+  .card-title { font-weight: 800; font-size: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .acc { background: var(--card); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 10px; overflow: hidden; }
+  .acc-head {
+    padding: 13px 14px; display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer; font-weight: 700; font-size: 14px; user-select: none;
+  }
+  .acc-head .chev { transition: transform .25s; color: var(--muted); }
+  .acc.open .acc-head .chev { transform: rotate(180deg); }
+  .acc-body { display: none; padding: 12px 14px 14px; border-top: 1px solid var(--border); }
+  .acc.open .acc-body { display: block; animation: fadeIn .2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select, textarea {
+    width: 100%; background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    padding: 10px 12px; border-radius: 12px; font-size: 14px; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .btn {
+    width: 100%; padding: 11px; border: none; border-radius: 12px; font-weight: 800; font-size: 14px;
+    cursor: pointer; color: #fff; background: var(--accent); margin-top: 10px;
+  }
+  .btn-green { background: linear-gradient(135deg, #059669, #10b981); }
+  .btn-amber { background: linear-gradient(135deg, #d97706, #f59e0b); }
+  .btn-purple { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+  .btn-red { background: linear-gradient(135deg, #dc2626, #ef4444); }
+  .btn-ghost { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; margin-top: 0; border-radius: 9px; }
+  .ac-wrap { position: relative; }
+  .ac-list {
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 40; max-height: 220px; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--blue); border-radius: 12px; margin-top: 4px;
+    box-shadow: 0 10px 25px rgba(0,0,0,.35); display: none;
+  }
+  .ac-item { padding: 9px 12px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 13px; }
+  .ac-item:hover { background: var(--card2); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip {
+    padding: 5px 11px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer;
+    background: var(--card2); border: 1px solid var(--border); color: var(--text);
+  }
+  .chip.active { background: var(--blue); color: #0b1120; border-color: var(--blue); }
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .kpi { border-radius: 14px; padding: 12px; border: 1px solid var(--border); }
+  .kpi.green { background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.4); }
+  .kpi.blue { background: rgba(56,189,248,.12); border-color: rgba(56,189,248,.4); }
+  .kpi .lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .kpi .val { font-size: 20px; font-weight: 800; margin: 3px 0; }
+  .kpi.green .val { color: var(--green); }
+  .kpi.blue .val { color: var(--blue); }
+  .radar { padding: 9px 12px; border-radius: 11px; font-size: 12px; font-weight: 700; margin-top: 8px; display: none; }
+  .radar.good { background: rgba(16,185,129,.15); color: var(--green); border: 1px solid rgba(16,185,129,.3); }
+  .nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 60; background: var(--card);
+    border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px;
+  }
+  .nav-btn {
+    background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px;
+  }
+  .nav-btn span.ic { font-size: 18px; }
+  .nav-btn.active { color: var(--blue); }
+  #loginScreen {
+    position: fixed; inset: 0; z-index: 100; background: var(--bg);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .login-box { width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 24px; text-align: center; }
+  #toast {
+    position: fixed; top: 65px; left: 50%; transform: translateX(-50%); z-index: 200;
+    background: #10b981; color: #fff; padding: 9px 18px; border-radius: 30px; font-size: 13px;
+    font-weight: 700; display: none; box-shadow: 0 6px 20px rgba(0,0,0,.3);
+  }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .item-row { padding: 10px; border-radius: 12px; background: var(--card2); margin-bottom: 7px; font-size: 13px; }
+  .big-unit { font-size: 42px; font-weight: 800; color: var(--green); text-align: center; margin: 10px 0; }
+  .muted { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <div style="font-size:40px;margin-bottom:6px">📦</div>
+    <h2 style="margin:0 0 4px">عروض أسعار الورقيات</h2>
+    <div class="muted" style="margin-bottom:16px">سجّل دخولك للمتابعة</div>
+    <input id="loginUser" placeholder="اسم المستخدم (ريمون)" style="margin-bottom:10px">
+    <input id="loginPass" type="password" placeholder="كلمة المرور (1234)">
+    <label style="display:flex;align-items:center;gap:6px;justify-content:center;margin-top:10px">
+      <input type="checkbox" id="rememberMe" checked style="width:auto"> تذكرني على هذا الجهاز
+    </label>
+    <button class="btn" onclick="doLogin()">دخول 🔐</button>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="brand">
+    <span>📦 عروض الورقيات</span>
+    <span class="badge-role" id="userBadge">...</span>
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn" title="تحديث" onclick="loadInitial(true)">🔄</button>
+    <button class="icon-btn" title="تبديل الوضع" onclick="toggleTheme()">🌓</button>
+    <button class="icon-btn" title="خروج" onclick="logout()">🚪</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- 1. تبويب العروض -->
+  <div id="tab-offers" class="tab active">
+    <div class="card">
+      <div class="card-title">
+        <span>➕ تسجيل عرض سعر جديد</span>
+        <label style="margin:0;display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer">
+          <input type="checkbox" id="pinSupplier" style="width:auto"> تثبيت المورد
+        </label>
+      </div>
+      <label>الصنف (بحث فوري)</label>
+      <div class="ac-wrap">
+        <input id="offItem" placeholder="اكتب اسم الصنف..." oninput="showAC(this,'acOffItem',onOfferItemPick)">
+        <div id="acOffItem" class="ac-list"></div>
+      </div>
+      <label>المورد</label>
+      <div class="ac-wrap">
+        <input id="offSup" placeholder="اختر أو ابحث عن المورد..." oninput="showSupAC(this,'acOffSup')">
+        <div id="acOffSup" class="ac-list"></div>
+      </div>
+      <div class="row3">
+        <div><label>سعر الكرتونة</label><input id="offCarton" type="number" step="0.01" placeholder="0.00" oninput="calcFromCarton()"></div>
+        <div><label>سعر القطعة</label><input id="offPiece" type="number" step="0.01" placeholder="0.00" oninput="calcFromPiece()"></div>
+        <div><label>عدد القطع</label><input id="offPack" type="number" step="1" placeholder="1" oninput="calcOnPackChange()"></div>
+      </div>
+      <div id="packChips" class="chips"></div>
+      <label id="savePackWrap" style="display:none;align-items:center;gap:6px;margin-top:6px">
+        <input type="checkbox" id="savePackChk" style="width:auto"> حفظ العبوة دي كمرجع للصنف في الإعدادات
+      </label>
+      <div id="offerRadar" class="radar"></div>
+
+      <div class="acc" style="margin-top:10px">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span>📅 التاريخ، الملاحظات، وحاسبة الخصم/البونص</span><span class="chev">▼</span>
+        </div>
+        <div class="acc-body">
+          <label>التاريخ (تلقائي بتاريخ النهاردة)</label>
+          <input id="offDate" type="date">
+          <div class="row2">
+            <div><label>خصم %</label><input id="offDiscPct" type="number" step="0.1" placeholder="مثال: 2.5" oninput="applyDiscount()"></div>
+            <div><label>بونص (10+1)</label><input id="offBonus" placeholder="مثال: 10+1" oninput="applyDiscount()"></div>
+          </div>
+          <label>ملاحظات</label>
+          <input id="offNotes" placeholder="كاش، عرض كمية، إلخ...">
+        </div>
+      </div>
+      <button class="btn btn-green" onclick="submitOffer()">💾 حفظ العرض في الشيت</button>
+    </div>
+
+    <div class="acc">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        <span>✨ إدخال ذكي بالـ AI (صورة / واتساب / صوت)</span><span class="chev">▼</span>
+      </div>
+      <div class="acc-body">
+        <textarea id="aiText" rows="3" placeholder="الصق رسالة المندوب هنا أو اضغط زر المايك..."></textarea>
+        <div class="row2" style="margin-top:8px">
+          <button class="btn btn-purple btn-sm" style="width:100%" onclick="startVoice()">🎙️ تسجيل بالصوت</button>
+          <label class="btn btn-amber btn-sm" style="width:100%;text-align:center;margin:0;cursor:pointer">
+            📸 رفع صورة قائمة
+            <input type="file" id="aiImg" accept="image/*" style="display:none" onchange="toast('تم اختيار الصورة، اضغط تحليل')">
+          </label>
+        </div>
+        <button class="btn" onclick="runAiParse()">✨ تحليل واستخراج الأصناف</button>
+        <div id="aiPreview" style="margin-top:10px"></div>
+      </div>
+    </div>
+
+    <div class="acc">
+      <div class="acc-head" onclick="toggleAcc(this)">
+        <span>🗂️ البحث في العروض القديمة (تعديل / حذف)</span><span class="chev">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="row2">
+          <input id="archItem" placeholder="بحث بالصنف...">
+          <input id="archSup" placeholder="بحث بالمورد...">
+        </div>
+        <div class="row2" style="margin-top:6px">
+          <input id="archFrom" type="date">
+          <input id="archTo" type="date">
+        </div>
+        <button class="btn btn-sm" style="width:100%;margin-top:8px" onclick="searchArchive()">🔍 بحث في الأرشيف</button>
+        <div id="archResults" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. تبويب استعلام وتقارير -->
+  <div id="tab-query" class="tab">
+    <div class="card">
+      <div class="card-title"><span>🔍 استعلام أفضل سعر وآخر سعر</span></div>
+      <div class="ac-wrap">
+        <input id="qItem" placeholder="ابحث عن الصنف..." oninput="showAC(this,'acQItem',runItemQuery)">
+        <div id="acQItem" class="ac-list"></div>
+      </div>
+      <div class="chips" id="periodChips">
+        <span class="chip active" onclick="setQueryDays(null,this)">الافتراضي (<b id="defDaysLbl">3</b> يوم)</span>
+        <span class="chip" onclick="setQueryDays(7,this)">7 أيام</span>
+        <span class="chip" onclick="setQueryDays(15,this)">15 يوم</span>
+        <span class="chip" onclick="setQueryDays(30,this)">30 يوم</span>
+        <span class="chip" onclick="setQueryDays(0,this)">الكل</span>
+      </div>
+      <div id="qSummary"></div>
+    </div>
+
+    <div class="acc">
+      <div class="acc-head" onclick="toggleAcc(this)"><span>📋 كل عروض الموردين للصنف في الفترة</span><span class="chev">▼</span></div>
+      <div class="acc-body" id="qOffersList"><div class="muted">اختر صنفاً أولاً</div></div>
+    </div>
+
+    <div class="acc">
+      <div class="acc-head" onclick="toggleAcc(this)"><span>📊 تقارير السوق ومقارنة الموردين (Excel)</span><span class="chev">▼</span></div>
+      <div class="acc-body">
+        <label>مدة التقرير (بالأيام)</label>
+        <input id="repDays" type="number" value="7">
+        <div class="row2" style="margin-top:8px">
+          <button class="btn btn-green btn-sm" style="width:100%" onclick="runBestMarketReport()">🏆 أفضل أسعار السوق</button>
+          <button class="btn btn-purple btn-sm" style="width:100%" onclick="exportLastReport()">📥 تصدير Excel</button>
+        </div>
+        <hr style="border-color:var(--border);margin:12px 0">
+        <label>مقارنة مورد ضد مورد</label>
+        <div class="row2"><select id="cmpSup1"></select><select id="cmpSup2"></select></div>
+        <button class="btn btn-sm" style="width:100%;margin-top:6px" onclick="runCompareReport()">⚔️ قارن الموردين</button>
+        <div id="repResults" style="margin-top:10px"></div>
+      </div>
+    </div>
+
+    <div class="acc">
+      <div class="acc-head" onclick="toggleAcc(this)"><span>🤖 اسأل المساعد الذكي عن بياناتك</span><span class="chev">▼</span></div>
+      <div class="acc-body">
+        <input id="aiQ" placeholder="مثال: مين أرخص مورد في الحفاضات آخر أسبوع؟">
+        <button class="btn btn-purple btn-sm" style="width:100%;margin-top:8px" onclick="askAi()">✨ اسأل الآن</button>
+        <div id="aiAnswer" class="item-row" style="margin-top:8px;display:none;white-space:pre-wrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. تبويب الأوردرات -->
+  <div id="tab-orders" class="tab">
+    <div class="card">
+      <div class="card-title">
+        <span>🛒 إضافة أوردر جديد</span>
+        <input id="ordDate" type="date" style="width:140px;padding:5px 8px;font-size:12px" onchange="loadOrders()">
+      </div>
+      <div class="ac-wrap">
+        <input id="ordItem" placeholder="اختر الصنف..." oninput="showAC(this,'acOrdItem',onOrderItemPick)">
+        <div id="acOrdItem" class="ac-list"></div>
+      </div>
+      <div class="row3" style="margin-top:6px">
+        <div><label>الكمية</label><input id="ordQty" type="number" value="1"></div>
+        <div><label>السعر</label><input id="ordPrice" type="number" step="0.01"></div>
+        <div><label>المورد</label><input id="ordSup" placeholder="تلقائي"></div>
+      </div>
+      <button class="btn btn-green" onclick="submitOrder()">➕ إضافة لأوردر اليوم</button>
+    </div>
+    <div id="ordersGrouped"></div>
+    <div class="acc">
+      <div class="acc-head" onclick="toggleAcc(this)"><span>📝 مسودة النواقص السريعة</span><span class="chev">▼</span></div>
+      <div class="acc-body">
+        <div class="row2"><input id="draftItem" placeholder="اسم الصنف..."><input id="draftQty" type="number" placeholder="الكمية"></div>
+        <button class="btn btn-amber btn-sm" style="width:100%;margin-top:6px" onclick="addDraft()">إضافة للمسودة</button>
+        <div id="draftList" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. تبويب الوحدات السريع -->
+  <div id="tab-units" class="tab">
+    <div class="card" style="padding:20px 14px">
+      <div style="text-align:center;font-size:18px;font-weight:800;margin-bottom:10px">📦 بحث وحدات الأصناف السريع</div>
+      <div class="ac-wrap">
+        <input id="unitSearch" placeholder="اكتب اسم الصنف زي بحث جوجل..." style="font-size:16px;padding:13px" oninput="showAC(this,'acUnit',showUnitCard)">
+        <div id="acUnit" class="ac-list"></div>
+      </div>
+      <div id="unitCard" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- 5. تبويب الإعدادات -->
+  <div id="tab-settings" class="tab">
+    <div class="acc">
+      <div class="acc-head" onclick="toggleAcc(this)"><span>⏱️ مدة البحث الافتراضية للشيت والتطبيق</span><span class="chev">▼</span></div>
+      <div class="acc-body">
+        <label>عدد الأيام (مربوط بالخلية J1 في شيت اعدادات)</label>
+        <input id="setDays" type="number">
+        <button class="btn btn-sm" style="width:100%;margin-top:8px" onclick="saveGlobalDays()">💾 حفظ المدة</button>
+      </div>
+    </div>
+    <div class="acc">
+      <div class="acc-head" onclick="toggleAcc(this)"><span>🏷️ تكويد وإدارة الأصناف</span><span class="chev">▼</span></div>
+      <div class="acc-body">
+        <input id="newItemName" placeholder="اسم الصنف الجديد...">
+        <input id="newItemPack" type="number" placeholder="عدد القطع في الكرتونة (اختياري)" style="margin-top:6px">
+        <button class="btn btn-green btn-sm" style="width:100%;margin-top:8px" onclick="addNewItem()">➕ تكويد الصنف</button>
+      </div>
+    </div>
+    <div class="acc">
+      <div class="acc-head" onclick="toggleAcc(this)"><span>🚚 إضافة مورد جديد</span><span class="chev">▼</span></div>
+      <div class="acc-body">
+        <input id="newSupName" placeholder="اسم المورد الجديد...">
+        <button class="btn btn-green btn-sm" style="width:100%;margin-top:8px" onclick="addNewSup()">➕ إضافة المورد</button>
+      </div>
+    </div>
+    <div class="acc">
+      <div class="acc-head" onclick="toggleAcc(this)"><span>🔐 المستخدمين والصلاحيات</span><span class="chev">▼</span></div>
+      <div class="acc-body">
+        <div class="row2"><input id="uName" placeholder="اسم المستخدم"><input id="uPass" placeholder="كلمة المرور"></div>
+        <select id="uRole" style="margin-top:6px">
+          <option value="editor">مدخل بيانات</option>
+          <option value="viewer">مشاهد فقط</option>
+          <option value="admin">أدمن</option>
+        </select>
+        <button class="btn btn-sm" style="width:100%;margin-top:8px" onclick="addUser()">➕ إضافة مستخدم</button>
+        <div id="usersList" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <div class="acc">
+      <div class="acc-head" onclick="toggleAcc(this)"><span>✨ إعداد مفتاح الذكاء الاصطناعي (Gemini API)</span><span class="chev">▼</span></div>
+      <div class="acc-body">
+        <input id="aiKeyIn" type="password" placeholder="AIzaSy...">
+        <button class="btn btn-purple btn-sm" style="width:100%;margin-top:8px" onclick="saveAiKey()">💾 حفظ المفتاح</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="switchTab('offers',this)"><span class="ic">➕</span>العروض</button>
+  <button class="nav-btn" onclick="switchTab('query',this)"><span class="ic">🔍</span>استعلام</button>
+  <button class="nav-btn" onclick="switchTab('orders',this)"><span class="ic">🛒</span>الأوردرات</button>
+  <button class="nav-btn" onclick="switchTab('units',this)"><span class="ic">📦</span>الوحدات</button>
+  <button class="nav-btn" onclick="switchTab('settings',this)"><span class="ic">⚙️</span>الإعدادات</button>
+</div>
+
+<script>
+// ⬇️⬇️⬇️ ضع رابط الـ Web App بتاعك من الخطوة 1 هنا بين علامتي التنصيص ⬇️⬇️⬇️
+const API_URL = 'https://script.google.com/macros/s/AKfycbwaJhAD6cPxwUZyB4KihpYNZ4FbFtuGRdNrK_b530P-zEMjBxU0T4xhAKO2Ou4LLoKHSg/exec';
+
+// جسر الاتصال بـ Google Apps Script من خارج جوجل (GitHub / APK)
+window.google = {
+  script: {
+    run: new Proxy({}, {
+      get(_, prop) {
+        if (prop === 'withSuccessHandler' || prop === 'withFailureHandler') {
+          return function(cb) {
+            const handlers = { success: null, failure: null };
+            if (prop === 'withSuccessHandler') handlers.success = cb; else handlers.failure = cb;
+            const chain = new Proxy({}, {
+              get(_, nextProp) {
+                if (nextProp === 'withSuccessHandler') return (fn) => { handlers.success = fn; return chain; };
+                if (nextProp === 'withFailureHandler') return (fn) => { handlers.failure = fn; return chain; };
+                return (...args) => callApi(nextProp, args, handlers.success, handlers.failure);
+              }
+            });
+            return chain;
+          };
+        }
+        return (...args) => callApi(prop, args, null, null);
+      }
+    })
+  }
+};
+
+function callApi(action, args, onSuccess, onFailure) {
+  fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: action, args: args })
+  })
+  .then(r => r.json())
+  .then(res => {
+    if (res.ok) { if (onSuccess) onSuccess(res.data); }
+    else { if (onFailure) onFailure(new Error(res.error)); else toast(res.error, true); }
+  })
+  .catch(err => {
+    if (onFailure) onFailure(err); else toast('خطأ في الاتصال بالإنترنت أو السيرفر', true);
+  });
+}
+
+let STATE = { user: null, items: [], suppliers: [], packsMap: {}, searchDays: 3, today: '', lastEdited: 'carton', qDays: null, lastReport: [] };
+
+function normAr(s) { return String(s || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim(); }
+function toast(msg, err) {
+  const t = document.getElementById('toast'); t.textContent = msg;
+  t.style.background = err ? '#ef4444' : '#10b981'; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3000);
+}
+function toggleTheme() { document.body.classList.toggle('light'); localStorage.setItem('theme', document.body.classList.contains('light') ? 'light' : 'dark'); }
+if (localStorage.getItem('theme') === 'light') document.body.classList.add('light');
+function toggleAcc(head) { head.parentElement.classList.toggle('open'); }
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active'); btn.classList.add('active');
+  if (id === 'orders') loadOrders();
+}
+
+window.onload = () => {
+  const saved = localStorage.getItem('paperAppUser');
+  if (saved) { STATE.user = JSON.parse(saved); enterApp(); }
+};
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim(), p = document.getElementById('loginPass').value.trim();
+  google.script.run.withSuccessHandler(res => {
+    if (!res.ok) return toast(res.msg, true);
+    STATE.user = res.user;
+    if (document.getElementById('rememberMe').checked) localStorage.setItem('paperAppUser', JSON.stringify(res.user));
+    enterApp();
+  }).withFailureHandler(e => toast(e.message, true)).loginUser(u, p);
+}
+function logout() { localStorage.removeItem('paperAppUser'); location.reload(); }
+function enterApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('userBadge').textContent = `${STATE.user.name} (${STATE.user.role})`;
+  loadInitial(false);
+}
+
+function loadInitial(notify) {
+  google.script.run.withSuccessHandler(d => {
+    STATE.items = d.items; STATE.suppliers = d.suppliers; STATE.packsMap = d.packsMap;
+    STATE.searchDays = d.searchDays; STATE.today = d.today;
+    document.getElementById('offDate').value = d.today;
+    document.getElementById('ordDate').value = d.today;
+    document.getElementById('defDaysLbl').textContent = d.searchDays;
+    document.getElementById('setDays').value = d.searchDays;
+    const opts = d.suppliers.map(s => `<option value="${s}">${s}</option>`).join('');
+    document.getElementById('cmpSup1').innerHTML = opts;
+    document.getElementById('cmpSup2').innerHTML = opts;
+    if (d.users && d.users.length) {
+      document.getElementById('usersList').innerHTML = d.users.map(u => `
+        <div class="item-row" style="display:flex;justify-content:space-between;align-items:center">
+          <div><b>${u.name}</b> <span class="muted">(${u.role} - ${u.status})</span></div>
+          <button class="btn btn-ghost btn-sm" onclick="toggleUser(${u.rowNum})">تبديل الحالة</button>
+        </div>`).join('');
+    }
+    if (notify) toast('تم تحديث البيانات من الشيت ✅');
+  }).withFailureHandler(e => toast(e.message, true)).getInitialData(STATE.user.role);
+}
+
+function showAC(input, listId, onPick) {
+  const q = normAr(input.value), box = document.getElementById(listId);
+  if (!q) { box.style.display = 'none'; return; }
+  const words = q.split(' ');
+  const matches = STATE.items.filter(it => { const n = normAr(it); return words.every(w => n.includes(w)); }).slice(0, 25);
+  if (!matches.length) { box.style.display = 'none'; return; }
+  box.innerHTML = matches.map(m => `<div class="ac-item">${m}</div>`).join('');
+  box.querySelectorAll('.ac-item').forEach((el, idx) => {
+    el.onclick = () => { input.value = matches[idx]; box.style.display = 'none'; if (onPick) onPick(matches[idx]); };
+  });
+  box.style.display = 'block';
+}
+function showSupAC(input, listId) {
+  const q = normAr(input.value), box = document.getElementById(listId);
+  const matches = STATE.suppliers.filter(s => normAr(s).includes(q)).slice(0, 20);
+  if (!matches.length) { box.style.display = 'none'; return; }
+  box.innerHTML = matches.map(m => `<div class="ac-item">${m}</div>`).join('');
+  box.querySelectorAll('.ac-item').forEach((el, idx) => {
+    el.onclick = () => { input.value = matches[idx]; box.style.display = 'none'; };
+  });
+  box.style.display = 'block';
+}
+
+function onOfferItemPick(itemName) {
+  const packs = STATE.packsMap[itemName] || [];
+  const chips = document.getElementById('packChips'), saveWrap = document.getElementById('savePackWrap');
+  if (packs.length === 1) {
+    document.getElementById('offPack').value = packs[0];
+    chips.innerHTML = `<span class="chip active">عبوة معتمدة: ${packs[0]} قطعة</span>`;
+    saveWrap.style.display = 'none';
+  } else if (packs.length > 1) {
+    document.getElementById('offPack').value = packs[0];
+    chips.innerHTML = packs.map((p, i) => `<span class="chip ${i===0?'active':''}" onclick="pickPack(${p},this)">${p} قطعة</span>`).join('');
+    saveWrap.style.display = 'none';
+  } else {
+    document.getElementById('offPack').value = '';
+    chips.innerHTML = `<span class="muted">لا توجد عبوة مسجلة — اكتبها يدوياً</span>`;
+    saveWrap.style.display = 'flex';
+  }
+  google.script.run.withSuccessHandler(res => {
+    const r = document.getElementById('offerRadar');
+    if (res.best) {
+      r.className = 'radar good'; r.style.display = 'block';
+      r.innerHTML = `📡 أفضل سعر حالياً: <b>${res.best.cartonPrice} ج</b> (${res.best.piecePrice} ج/ق) عند <b>${res.best.supplier}</b> بتاريخ ${res.best.date}`;
+    } else { r.style.display = 'none'; }
+  }).getItemAnalysis(itemName, STATE.searchDays);
+}
+function pickPack(p, el) {
+  document.getElementById('offPack').value = p;
+  document.querySelectorAll('#packChips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active'); calcOnPackChange();
+}
+function calcFromCarton() { STATE.lastEdited = 'carton'; const c = parseFloat(document.getElementById('offCarton').value) || 0, p = parseFloat(document.getElementById('offPack').value) || 1; document.getElementById('offPiece').value = c ? (c / p).toFixed(2) : ''; }
+function calcFromPiece() { STATE.lastEdited = 'piece'; const pc = parseFloat(document.getElementById('offPiece').value) || 0, p = parseFloat(document.getElementById('offPack').value) || 1; document.getElementById('offCarton').value = pc ? (pc * p).toFixed(2) : ''; }
+function calcOnPackChange() { if (STATE.lastEdited === 'carton') calcFromCarton(); else calcFromPiece(); }
+function applyDiscount() {
+  const c = parseFloat(document.getElementById('offCarton').value) || 0, pct = parseFloat(document.getElementById('offDiscPct').value) || 0, bonus = document.getElementById('offBonus').value.trim();
+  if (!c) return;
+  let net = c, note = '';
+  if (pct > 0) { net = net * (1 - pct / 100); note += `خصم ${pct}% `; }
+  if (bonus.includes('+')) { const [a, b] = bonus.split('+').map(Number); if (a > 0 && b > 0) { net = net * (a / (a + b)); note += `بونص ${bonus}`; } }
+  if (note) document.getElementById('offNotes').value = `قبل الخصم ${c} (${note.trim()}) -> صافي ${net.toFixed(2)}`;
+}
+function submitOffer() {
+  const data = {
+    date: document.getElementById('offDate').value || STATE.today,
+    item: document.getElementById('offItem').value.trim(),
+    supplier: document.getElementById('offSup').value.trim(),
+    cartonPrice: document.getElementById('offCarton').value,
+    piecePrice: document.getElementById('offPiece').value,
+    packSize: document.getElementById('offPack').value || 1,
+    notes: document.getElementById('offNotes').value.trim(),
+    savePack: document.getElementById('savePackChk').checked
+  };
+  if (!data.item || !data.supplier || (!data.cartonPrice && !data.piecePrice)) return toast('أكمل الصنف والمورد والسعر', true);
+  google.script.run.withSuccessHandler(() => {
+    toast('تم حفظ العرض بنجاح ✅');
+    document.getElementById('offItem').value = '';
+    if (!document.getElementById('pinSupplier').checked) document.getElementById('offSup').value = '';
+    document.getElementById('offCarton').value = ''; document.getElementById('offPiece').value = '';
+    document.getElementById('offPack').value = ''; document.getElementById('offNotes').value = '';
+    document.getElementById('offerRadar').style.display = 'none';
+  }).withFailureHandler(e => toast(e.message, true)).saveOffer(data, STATE.user.role);
+}
+
+function searchArchive() {
+  google.script.run.withSuccessHandler(res => {
+    const box = document.getElementById('archResults');
+    if (!res.rows.length) { box.innerHTML = '<div class="muted">لا توجد نتائج</div>'; return; }
+    box.innerHTML = res.rows.map(r => `
+      <div class="item-row">
+        <div style="font-weight:700">${r.item}</div>
+        <div class="muted">${r.supplier} | ${r.date} | عبوة: ${r.packSize}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+          <span style="color:var(--green);font-weight:800">كرتونة: ${r.cartonPrice} ج | قطعة: ${r.piecePrice} ج</span>
+          <button class="btn btn-red btn-sm" onclick="delOffer(${r.rowNum},'${r.sig.replace(/'/g,"\\'")}')">🗑️ حذف</button>
+        </div>
+      </div>`).join('');
+  }).getOffers({ item: document.getElementById('archItem').value, supplier: document.getElementById('archSup').value, dateFrom: document.getElementById('archFrom').value, dateTo: document.getElementById('archTo').value, limit: 50 });
+}
+function delOffer(rowNum, sig) {
+  if (!confirm('هل أنت متأكد من حذف هذا العرض؟')) return;
+  google.script.run.withSuccessHandler(() => { toast('تم الحذف ✅'); searchArchive(); })
+    .withFailureHandler(e => toast(e.message, true)).deleteOffer(rowNum, sig, STATE.user.role);
+}
+
+function setQueryDays(d, el) {
+  STATE.qDays = d;
+  document.querySelectorAll('#periodChips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  const item = document.getElementById('qItem').value.trim();
+  if (item) runItemQuery(item);
+}
+function runItemQuery(itemName) {
+  const days = STATE.qDays === null ? STATE.searchDays : STATE.qDays;
+  google.script.run.withSuccessHandler(res => {
+    document.getElementById('qSummary').innerHTML = `
+      <div class="kpi-grid">
+        <div class="kpi green"><div class="lbl">🟢 أفضل سعر في الفترة</div><div class="val">${res.best ? res.best.cartonPrice + ' ج' : 'لا يوجد'}</div><div class="muted">${res.best ? `${res.best.supplier} (${res.best.piecePrice} ج/ق) - ${res.best.date}` : ''}</div></div>
+        <div class="kpi blue"><div class="lbl">🔵 آخر سعر مسجل</div><div class="val">${res.latest ? res.latest.cartonPrice + ' ج' : 'لا يوجد'}</div><div class="muted">${res.latest ? `${res.latest.supplier} (${res.latest.piecePrice} ج/ق) - ${res.latest.date}` : ''}</div></div>
+      </div>`;
+    document.getElementById('qOffersList').innerHTML = res.periodOffers.length
+      ? res.periodOffers.map((r, i) => `
+        <div class="item-row" style="border-right:4px solid ${i===0?'var(--green)':'var(--border)'}">
+          <b>${r.supplier}</b> — <span style="color:var(--green);font-weight:800">${r.cartonPrice} ج</span> (${r.piecePrice} ج/ق)
+          <div class="muted">${r.date} | عبوة: ${r.packSize} ${r.notes ? '| ' + r.notes : ''}</div>
+        </div>`).join('') : '<div class="muted">لا توجد عروض في هذه الفترة</div>';
+  }).getItemAnalysis(itemName, days);
+}
+function runBestMarketReport() {
+  google.script.run.withSuccessHandler(rows => {
+    STATE.lastReport = rows;
+    document.getElementById('repResults').innerHTML = rows.slice(0, 60).map(r => `
+      <div class="item-row"><b>${r.item}</b><br><span style="color:var(--green);font-weight:800">${r.cartonPrice} ج</span> (${r.piecePrice} ج/ق) — <b>${r.supplier}</b> <span class="muted">(${r.date})</span></div>`).join('') || '<div class="muted">لا توجد بيانات</div>';
+  }).getMarketReport({ type: 'bestMarket', days: document.getElementById('repDays').value || 7 });
+}
+function runCompareReport() {
+  const s1 = document.getElementById('cmpSup1').value, s2 = document.getElementById('cmpSup2').value;
+  google.script.run.withSuccessHandler(rows => {
+    STATE.lastReport = rows;
+    document.getElementById('repResults').innerHTML = rows.map(r => `
+      <div class="item-row"><b>${r.item}</b><div class="row2" style="margin-top:4px"><div>${s1}: <b>${r.s1Price}</b></div><div>${s2}: <b>${r.s2Price}</b></div></div><div style="color:var(--green);font-size:12px;margin-top:4px">الأوفر: <b>${r.winner}</b> (فرق ${Math.abs(r.diff)} ج)</div></div>`).join('') || '<div class="muted">لا توجد أصناف مشتركة</div>';
+  }).getMarketReport({ type: 'compareSuppliers', days: document.getElementById('repDays').value || 15, supplier1: s1, supplier2: s2 });
+}
+function exportLastReport() {
+  if (!STATE.lastReport.length) return toast('اعرض تقريراً أولاً لتصديره', true);
+  const ws = XLSX.utils.json_to_sheet(STATE.lastReport), wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'تقرير');
+  XLSX.writeFile(wb, `تقرير_ورقيات_${STATE.today}.xlsx`);
+}
+
+function onOrderItemPick(itemName) {
+  google.script.run.withSuccessHandler(res => {
+    if (res.best) { document.getElementById('ordPrice').value = res.best.cartonPrice; document.getElementById('ordSup').value = res.best.supplier; }
+  }).getItemAnalysis(itemName, STATE.searchDays);
+}
+function submitOrder() {
+  const data = { date: document.getElementById('ordDate').value || STATE.today, item: document.getElementById('ordItem').value.trim(), qty: document.getElementById('ordQty').value, price: document.getElementById('ordPrice').value, supplier: document.getElementById('ordSup').value.trim() };
+  if (!data.item || !data.qty) return toast('اكتب الصنف والكمية', true);
+  google.script.run.withSuccessHandler(() => { toast('تمت الإضافة لأوردر اليوم ✅'); document.getElementById('ordItem').value = ''; loadOrders(); })
+    .withFailureHandler(e => toast(e.message, true)).saveOrderRow(data, STATE.user.role);
+}
+function loadOrders() {
+  const d = document.getElementById('ordDate').value || STATE.today;
+  google.script.run.withSuccessHandler(res => {
+    const groups = {};
+    res.orders.forEach(o => { if (!groups[o.supplier]) groups[o.supplier] = []; groups[o.supplier].push(o); });
+    document.getElementById('ordersGrouped').innerHTML = Object.keys(groups).map(sup => {
+      const list = groups[sup], total = list.reduce((s, x) => s + x.total, 0);
+      const waText = encodeURIComponent(`أوردر بتاريخ ${d}:\n` + list.map(x => `- ${x.item} | كمية: ${x.qty}`).join('\n'));
+      return `<div class="acc"><div class="acc-head" onclick="toggleAcc(this)"><span>🚚 ${sup} (${list.length} أصناف — <b style="color:var(--green)">${total.toLocaleString()} ج</b>)</span><span class="chev">▼</span></div><div class="acc-body">${list.map(x => `<div class="item-row" style="display:flex;justify-content:space-between;align-items:center"><div><b>${x.item}</b><div class="muted">${x.qty} × ${x.price} = ${x.total} ج</div></div><button class="btn btn-red btn-sm" onclick="delOrder(${x.rowNum})">✕</button></div>`).join('')}<a href="https://wa.me/?text=${waText}" target="_blank" class="btn btn-green btn-sm" style="display:block;text-align:center;text-decoration:none;margin-top:8px">📲 إرسال الأوردر واتساب</a></div></div>`;
+    }).join('') || '<div class="card muted" style="text-align:center">لا توجد أوردرات مسجلة لهذا اليوم</div>';
+    document.getElementById('draftList').innerHTML = res.drafts.map(x => `<div class="item-row" style="display:flex;justify-content:space-between;align-items:center"><div><b>${x.item}</b> (${x.qty})</div><button class="btn btn-red btn-sm" onclick="delDraft(${x.rowNum})">✕</button></div>`).join('');
+  }).getOrdersData(d);
+}
+function delOrder(r) { google.script.run.withSuccessHandler(loadOrders).deleteOrderRow(r, STATE.user.role); }
+function addDraft() { google.script.run.withSuccessHandler(() => { toast('تمت الإضافة للمسودة'); loadOrders(); }).saveDraftItem(document.getElementById('draftItem').value, document.getElementById('draftQty').value, STATE.user.role); }
+function delDraft(r) { google.script.run.withSuccessHandler(loadOrders).deleteDraftItem(r, STATE.user.role); }
+
+function showUnitCard(itemName) {
+  const packs = STATE.packsMap[itemName] || [];
+  document.getElementById('unitCard').innerHTML = `<div class="card" style="background:var(--card2);text-align:center"><div style="font-weight:800;font-size:15px">${itemName}</div><div class="big-unit">${packs.length ? packs.join(' / ') : 'غير مسجل'}</div><div class="muted" style="margin-bottom:12px">قطعة في الكرتونة</div><div class="row2"><button class="btn btn-sm" onclick="jumpToQuery('${itemName.replace(/'/g,"\\'")}')">💰 أفضل سعر</button><button class="btn btn-green btn-sm" onclick="jumpToOffer('${itemName.replace(/'/g,"\\'")}')">➕ تسجيل عرض</button></div></div>`;
+}
+function jumpToQuery(name) { switchTab('query', document.querySelectorAll('.nav-btn')[1]); document.getElementById('qItem').value = name; runItemQuery(name); }
+function jumpToOffer(name) { switchTab('offers', document.querySelectorAll('.nav-btn')[0]); document.getElementById('offItem').value = name; onOfferItemPick(name); }
+
+function saveGlobalDays() { google.script.run.withSuccessHandler(() => { toast('تم تحديث مدة البحث ✅'); loadInitial(false); }).withFailureHandler(e => toast(e.message, true)).updateSearchDays(document.getElementById('setDays').value, STATE.user.role); }
+function addNewItem() { google.script.run.withSuccessHandler(() => { toast('تم تكويد الصنف ✅'); document.getElementById('newItemName').value=''; loadInitial(false); }).withFailureHandler(e => toast(e.message, true)).manageItem('add', document.getElementById('newItemName').value, '', document.getElementById('newItemPack').value, STATE.user.role); }
+function addNewSup() { google.script.run.withSuccessHandler(() => { toast('تم إضافة المورد ✅'); document.getElementById('newSupName').value=''; loadInitial(false); }).withFailureHandler(e => toast(e.message, true)).manageSupplier('add', document.getElementById('newSupName').value, '', STATE.user.role); }
+function addUser() { google.script.run.withSuccessHandler(() => { toast('تم إضافة المستخدم ✅'); loadInitial(false); }).withFailureHandler(e => toast(e.message, true)).manageUser('add', { name: document.getElementById('uName').value, pass: document.getElementById('uPass').value, role: document.getElementById('uRole').value }, STATE.user.role); }
+function toggleUser(r) { google.script.run.withSuccessHandler(() => loadInitial(false)).manageUser('toggle', { rowNum: r }, STATE.user.role); }
+function saveAiKey() { google.script.run.withSuccessHandler(() => toast('تم حفظ مفتاح الذكاء الاصطناعي ✅')).withFailureHandler(e => toast(e.message, true)).setGeminiApiKey(document.getElementById('aiKeyIn').value, STATE.user.role); }
+
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return toast('المتصفح لا يدعم التسجيل الصوتي', true);
+  const rec = new SR(); rec.lang = 'ar-EG';
+  rec.onresult = e => { document.getElementById('aiText').value = e.results[0][0].transcript; toast('تم تحويل الصوت لنص 🎙️'); };
+  rec.start(); toast('تحدث الآن...');
+}
+function runAiParse() {
+  const text = document.getElementById('aiText').value.trim(), file = document.getElementById('aiImg').files[0];
+  if (!text && !file) return toast('اكتب نصاً أو اختر صورة أولاً', true);
+  toast('جاري التحليل بالذكاء الاصطناعي... ⏳');
+  const send = (b64, mime) => {
+    google.script.run.withSuccessHandler(rows => {
+      window._aiRows = rows;
+      document.getElementById('aiPreview').innerHTML = rows.map(r => `<div class="item-row"><b>${r.item}</b><br><span style="color:var(--green)">كرتونة: ${r.cartonPrice} | قطعة: ${r.piecePrice} | عبوة: ${r.packSize || 1}</span><div class="muted">${r.notes || ''}</div></div>`).join('') + `<button class="btn btn-green" onclick="saveAiRows()">✅ حفظ الكل (${rows.length} أصناف)</button>`;
+    }).withFailureHandler(e => toast(e.message, true)).aiParseOffer(text, b64, mime, STATE.user.role);
+  };
+  if (file) { const fr = new FileReader(); fr.onload = () => send(fr.result.split(',')[1], file.type); fr.readAsDataURL(file); } else send(null, null);
+}
+function saveAiRows() {
+  const sup = document.getElementById('offSup').value.trim();
+  if (!sup) return toast('اختر اسم المورد في خانة المورد فوق أولاً', true);
+  const rows = (window._aiRows || []).map(r => ({ ...r, supplier: sup, date: document.getElementById('offDate').value || STATE.today }));
+  google.script.run.withSuccessHandler(res => { toast(`تم حفظ ${res.count} عرض بنجاح ✅`); document.getElementById('aiPreview').innerHTML = ''; })
+    .withFailureHandler(e => toast(e.message, true)).saveBulkOffers(rows, STATE.user.role);
+}
+function askAi() {
+  const q = document.getElementById('aiQ').value.trim();
+  if (!q) return;
+  toast('جاري التفكير... ✨');
+  google.script.run.withSuccessHandler(ans => { const box = document.getElementById('aiAnswer'); box.style.display = 'block'; box.textContent = ans; })
+    .withFailureHandler(e => toast(e.message, true)).aiAskAssistant(q, document.getElementById('repDays').value || 15, STATE.user.role);
+}
+</script>
+</body>
+</html>
